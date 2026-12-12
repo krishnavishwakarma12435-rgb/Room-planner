@@ -1,0 +1,51 @@
+#roomCanvas {
+    width: 100%;
+    min-height: 440px;
+    height: 440px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #eaf0f7;
+}
+
+#roomCanvas canvas {
+    display: block;
+    width: 100%;
+    height: 440px;
+    cursor: grab;
+    touch-action: none;
+}
+
+#roomCanvas canvas:active {
+    cursor: grabbing;
+}
+.canvas-container {
+    position: relative;
+    width: 100%;
+    min-height: 440px;
+    pointer-events: auto;
+}
+
+#roomCanvas {
+    position: relative;
+    z-index: 5;
+    pointer-events: auto;
+}
+
+#roomCanvas canvas {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 10;
+}
+
+.editor-section,.furniture-section {margin-top:32px}
+.welcome-section {display:block}
+.welcome-section p,.editor-header p,.furniture-section p {margin:12px 0 18px}
+.furniture-grid,.editor-tools,.modal-buttons {display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.editor-tools h3 {width:100%}
+button {border:0;border-radius:10px;padding:12px 16px;background:#eae6ff;color:#4832b2;cursor:pointer;font:inherit}
+button:hover {background:#dcd5ff}
+#createProjectBtn,#saveProjectBtn {background:#604acb;color:white}
+.modal {display:none;position:fixed;inset:0;z-index:20;background:#15113788;align-items:center;justify-content:center}
+.modal-content {width:min(92vw,420px);background:white;padding:24px;border-radius:18px}
+.modal-content p {margin:12px 0}
+.modal-content input,.modal-content select {display:block;width:100%;padding:12px;margin-top:10px}
