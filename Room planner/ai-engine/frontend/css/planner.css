@@ -1,0 +1,39 @@
+
+#roomCanvas {
+    width: 100%;
+    min-height: 440px;
+    height: 440px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #eaf0f7;
+}
+
+#roomCanvas canvas {
+    display: block;
+    width: 100%;
+    height: 440px;
+    cursor: grab;
+    touch-action: none;
+}
+
+#roomCanvas canvas:active {
+    cursor: grabbing;
+}
+.canvas-container {
+    position: relative;
+    width: 100%;
+    min-height: 440px;
+    pointer-events: auto;
+}
+
+#roomCanvas {
+    position: relative;
+    z-index: 5;
+    pointer-events: auto;
+}
+
+#roomCanvas canvas {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 10;
+}

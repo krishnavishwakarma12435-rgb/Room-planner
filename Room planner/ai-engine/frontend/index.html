@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,136 +8,213 @@
     <title>Roomly | Smart Room Planner</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/planner.css">
 
-    <script type="module" src="js/main.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://esm.sh/three@0.160.0"
+        }
+    }
+    </script>
 </head>
 
 <body>
 
-    <div class="app-container">
+<div class="app-container">
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="logo">
-                <span class="logo-icon">R</span>
-                <h2>Roomly</h2>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>Roomly<span>.</span></h2>
+        </div>
+
+        <nav>
+            <a href="#dashboard" class="nav-link active">Dashboard</a>
+            <a href="#projects" class="nav-link">My Projects</a>
+            <a href="#furnitureLibrary" class="nav-link">Furniture Library</a>
+            <a href="#editor" class="nav-link">Room Editor</a>
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="dashboard-section">
+
+            <div class="welcome-section">
+
+                <h1>Design Your Dream Room</h1>
+
+                <p>
+                    Create, customize and visualize your perfect room
+                    with Roomly's 3D room planner.
+                </p>
+
+                <button id="createProjectBtn">
+                    + Create New Room
+                </button>
+
             </div>
 
-            <p class="menu-label">MENU</p>
+        </section>
 
-            <nav>
-                <a href="#" class="nav-link active">⌂ Dashboard</a>
-                <a href="#" class="nav-link">▦ My Projects</a>
-                <a href="#" class="nav-link">▣ Furniture Library</a>
-                <a href="#" class="nav-link">⚙ Settings</a>
-            </nav>
 
-            <div class="sidebar-bottom">
-                <p>Design your dream space.</p>
-                <span>Roomly © 2026</span>
+        <!-- PROJECTS -->
+        <section id="projects" class="projects-section">
+
+            <h2>My Projects</h2>
+
+            <div id="projectGrid" class="project-grid">
+
             </div>
-        </aside>
 
-        <!-- Main Content -->
-        <main class="main-content">
+        </section>
 
-            <header class="topbar">
-                <div>
-                    <h1>Dashboard</h1>
-                    <p>Welcome back! Ready to design your space?</p>
+
+        <!-- FURNITURE LIBRARY -->
+        <section id="furnitureLibrary" class="furniture-section">
+
+            <h2>Furniture Library</h2>
+
+            <p>Select furniture to add it to your 3D room.</p>
+
+            <div class="furniture-grid">
+
+                <button class="tool-btn" id="addChair">
+                    🪑 Add Chair
+                </button>
+
+                <button class="tool-btn" id="addTable">
+                    🪵 Add Table
+                </button>
+
+                <button class="tool-btn" id="addSofa">
+                    🛋️ Add Sofa
+                </button>
+
+                <button class="tool-btn" id="addBed">
+                    🛏️ Add Bed
+                </button>
+
+                <button class="tool-btn" id="addWardrobe">
+                    🚪 Add Wardrobe
+                </button>
+
+                <button class="tool-btn" id="addLamp">
+                    💡 Add Lamp
+                </button>
+
+                <button class="tool-btn" id="addPlant">
+                    🪴 Add Plant
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- 3D ROOM EDITOR -->
+        <section id="editor" class="editor-section">
+
+            <div class="editor-header">
+
+                <h2>3D Room Editor</h2>
+
+                <p>
+                    Add furniture and arrange your room the way you like.
+                </p>
+
+            </div>
+
+            <div class="editor-layout">
+
+                <!-- 3D CANVAS -->
+                <div class="canvas-container">
+
+                    <div id="roomCanvas"></div>
+
                 </div>
 
-                <div class="profile">
-                    <span>👤</span>
-                    <span>My Workspace</span>
-                </div>
-            </header>
 
-            <!-- Welcome Section -->
-            <section class="welcome-section">
-                <div>
-                    <span class="eyebrow">YOUR CREATIVE SPACE</span>
-                    <h2>Design a room you'll love.</h2>
-                    <p>Plan, customize and visualize your dream room in 3D.</p>
+                <!-- ROOM TOOLS -->
+                <div class="editor-tools">
 
-                    <button id="createProjectBtn" class="primary-btn">
-                        + Create New Room
+                    <h3>Room Tools</h3>
+
+                    <button class="tool-btn" id="rotateLeft">
+                        ↶ Rotate Left
                     </button>
+
+                    <button class="tool-btn" id="rotateRight">
+                        ↷ Rotate Right
+                    </button>
+
+                    <button class="tool-btn" id="deleteFurniture">
+                        🗑 Delete Furniture
+                    </button>
+
+                    <button class="tool-btn" id="resetRoom">
+                        ↻ Reset Room
+                    </button>
+
                 </div>
 
-                <div class="welcome-art">🏡</div>
-            </section>
+            </div>
 
-            <!-- Projects -->
-            <section class="projects-section">
-                <div class="section-heading">
-                    <div>
-                        <h2>My Projects</h2>
-                        <p>Your recent room designs</p>
-                    </div>
-                    <button class="text-btn">View all →</button>
-                </div>
+        </section>
 
-                <div class="project-grid">
-                    <article class="project-card">
-                        <div class="project-image">🛋️</div>
-                        <h3>Living Room</h3>
-                        <p>Last edited: Today</p>
-                    </article>
+    </main>
 
-                    <article class="project-card">
-                        <div class="project-image">🛏️</div>
-                        <h3>Master Bedroom</h3>
-                        <p>Last edited: Yesterday</p>
-                    </article>
+</div>
 
-                    <article class="project-card">
-                        <div class="project-image">🍽️</div>
-                        <h3>Dining Room</h3>
-                        <p>Last edited: Recently</p>
-                    </article>
-                </div>
-            </section>
 
-            <!-- 3D Editor -->
-            <section class="editor-section" id="editor">
-                <div class="section-heading">
-                    <div>
-                        <h2>3D Room Editor</h2>
-                        <p>Preview your room in three dimensions</p>
-                    </div>
-                    <span class="status">● 3D Preview</span>
-                </div>
+<!-- CREATE PROJECT MODAL -->
+<div id="projectModal" class="modal">
 
-                <div class="editor-layout">
-                    <div class="editor-canvas" id="roomCanvas">
-                        <div class="canvas-placeholder">
-                            <span>🏠</span>
-                            <p>Your 3D room will appear here</p>
-                        </div>
-                    </div>
+    <div class="modal-content">
 
-                    <div class="editor-tools">
-                        <h3>Room Tools</h3>
+        <h2>Create New Project</h2>
 
-                        <button class="tool-btn" id="addChair">
-                            + Add Chair
-                        </button>
+        <input
+            type="text"
+            id="projectName"
+            placeholder="Enter project name"
+        >
 
-                        <button class="tool-btn" id="addTable">
-                            + Add Table
-                        </button>
+        <select id="roomType">
 
-                        <button class="tool-btn" id="resetRoom">
-                            ↻ Reset Room
-                        </button>
-                    </div>
-                </div>
-            </section>
+            <option value="Bedroom">Bedroom</option>
+            <option value="Living Room">Living Room</option>
+            <option value="Kitchen">Kitchen</option>
+            <option value="Study Room">Study Room</option>
 
-        </main>
+        </select>
+
+        <div class="modal-buttons">
+
+            <button id="saveProjectBtn">
+                Save Project
+            </button>
+
+            <button id="cancelProjectBtn">
+                Cancel
+            </button>
+
+        </div>
+
     </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/planner.js"></script>
 
 </body>
 </html>
-
