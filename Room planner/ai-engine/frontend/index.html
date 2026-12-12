@@ -1,15 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Roomly | Smart Room Planner</title>
+    <title>Roomwise | Smart Room Planner</title>
 
     <link rel="stylesheet" href="css/style.css">
 
-    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/dashboard.js"></script>
 </head>
 
 <body>
@@ -20,21 +19,21 @@
         <aside class="sidebar">
             <div class="logo">
                 <span class="logo-icon">R</span>
-                <h2>Roomly</h2>
+                <h2>Roomwise</h2>
             </div>
 
             <p class="menu-label">MENU</p>
 
             <nav>
-                <a href="#" class="nav-link active">⌂ Dashboard</a>
-                <a href="#" class="nav-link">▦ My Projects</a>
-                <a href="#" class="nav-link">▣ Furniture Library</a>
-                <a href="#" class="nav-link">⚙ Settings</a>
+                <a href="/" class="nav-link active">Dashboard</a>
+                <a href="#projects" class="nav-link">My Projects</a>
+                <a href="#templates" class="nav-link">Room templates</a>
+                <a href="planner.html#library" class="nav-link">Furniture Library</a>
             </nav>
 
             <div class="sidebar-bottom">
                 <p>Design your dream space.</p>
-                <span>Roomly © 2026</span>
+                <span>Roomwise © 2026</span>
             </div>
         </aside>
 
@@ -68,76 +67,31 @@
                 <div class="welcome-art">🏡</div>
             </section>
 
-            <!-- Projects -->
-            <section class="projects-section">
+            <section id="projects" class="projects-section">
                 <div class="section-heading">
-                    <div>
-                        <h2>My Projects</h2>
-                        <p>Your recent room designs</p>
-                    </div>
-                    <button class="text-btn">View all →</button>
+                    <h2>My Projects</h2>
+                    <span>In this tab</span>
                 </div>
-
+                <div id="recent" class="project-grid"></div>
+            </section>
+            <section id="templates" class="projects-section">
+                <h2>Start with a room template</h2>
                 <div class="project-grid">
-                    <article class="project-card">
+                    <a class="project-card" href="planner.html?template=living#planner">
                         <div class="project-image">🛋️</div>
-                        <h3>Living Room</h3>
-                        <p>Last edited: Today</p>
-                    </article>
-
-                    <article class="project-card">
+                        <h3>Living Room</h3><p>6 × 4 m · Sofa, table and chairs</p>
+                    </a>
+                    <a class="project-card" href="planner.html?template=bedroom#planner">
                         <div class="project-image">🛏️</div>
-                        <h3>Master Bedroom</h3>
-                        <p>Last edited: Yesterday</p>
-                    </article>
-
-                    <article class="project-card">
+                        <h3>Master Bedroom</h3><p>5 × 4 m · Bed, desk and wardrobe</p>
+                    </a>
+                    <a class="project-card" href="planner.html?template=dining#planner">
                         <div class="project-image">🍽️</div>
-                        <h3>Dining Room</h3>
-                        <p>Last edited: Recently</p>
-                    </article>
+                        <h3>Dining Room</h3><p>4 × 4 m · Table and four chairs</p>
+                    </a>
                 </div>
             </section>
-
-            <!-- 3D Editor -->
-            <section class="editor-section" id="editor">
-                <div class="section-heading">
-                    <div>
-                        <h2>3D Room Editor</h2>
-                        <p>Preview your room in three dimensions</p>
-                    </div>
-                    <span class="status">● 3D Preview</span>
-                </div>
-
-                <div class="editor-layout">
-                    <div class="editor-canvas" id="roomCanvas">
-                        <div class="canvas-placeholder">
-                            <span>🏠</span>
-                            <p>Your 3D room will appear here</p>
-                        </div>
-                    </div>
-
-                    <div class="editor-tools">
-                        <h3>Room Tools</h3>
-
-                        <button class="tool-btn" id="addChair">
-                            + Add Chair
-                        </button>
-
-                        <button class="tool-btn" id="addTable">
-                            + Add Table
-                        </button>
-
-                        <button class="tool-btn" id="resetRoom">
-                            ↻ Reset Room
-                        </button>
-                    </div>
-                </div>
-            </section>
-
         </main>
     </div>
-
 </body>
 </html>
-
