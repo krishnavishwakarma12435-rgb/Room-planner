@@ -211,67 +211,6 @@ nav {
     margin-top: 8px;
 }
 
-/* 3D Editor */
-.editor-section {
-    margin-top: 45px;
-}
-
-.status {
-    color: #299b72;
-    font-size: 12px;
-}
-
-.editor-layout {
-    display: grid;
-    grid-template-columns: 1fr 210px;
-    gap: 20px;
-    margin-top: 20px;
-}
-
-.editor-canvas {
-    min-height: 300px;
-    background: #ffffff;
-    border: 1px solid #eee;
-    border-radius: 15px;
-    display: grid;
-    place-items: center;
-}
-
-.canvas-placeholder {
-    text-align: center;
-    color: #999;
-}
-
-.canvas-placeholder span {
-    font-size: 65px;
-}
-
-.canvas-placeholder p {
-    margin-top: 12px;
-}
-
-.editor-tools {
-    background: white;
-    padding: 20px;
-    border-radius: 15px;
-    border: 1px solid #eee;
-}
-
-.editor-tools h3 {
-    margin-bottom: 20px;
-}
-
-.tool-btn {
-    width: 100%;
-    padding: 12px;
-    background: #f4f1ff;
-    color: #6958e8;
-    border: none;
-    border-radius: 9px;
-    margin-bottom: 12px;
-    cursor: pointer;
-}
-
 /* Responsive */
 @media (max-width: 900px) {
     .sidebar {
@@ -296,8 +235,7 @@ nav {
         padding: 18px;
     }
 
-    .project-grid,
-    .editor-layout {
+    .project-grid {
         grid-template-columns: 1fr;
     }
 
@@ -308,4 +246,16 @@ nav {
     .welcome-art {
         font-size: 45px;
     }
+}
+
+.project-card { color: inherit; text-decoration: none; }
+.project-card p, .welcome-section p, .nav-link { color: #56596e; }
+.project-grid > p { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+    .app-container { display: block; }
+    .sidebar { display: block; width: 100%; padding: 12px; }
+    .sidebar nav { flex-direction: row; overflow: auto; gap: 4px; }
+    .nav-link { white-space: nowrap; padding: 10px; }
+    .logo, .menu-label, .sidebar-bottom, .profile, .welcome-art { display: none; }
+    .welcome-section { padding: 22px; }
 }

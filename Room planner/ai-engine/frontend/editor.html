@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Roomwise | Smart Room Planner</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/editor.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>Roomwise<span>.</span></h2>
+        </div>
+
+        <nav>
+            <a href="/" class="nav-link">Dashboard</a><a href="planner.html#planner" class="nav-link">AI planner</a>
+            <a href="#projects" class="nav-link">Saved project names</a>
+            <a href="#furnitureLibrary" class="nav-link">Furniture Library</a>
+            <a href="#editor" class="nav-link">Room Editor</a>
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="dashboard-section">
+
+            <div class="welcome-section">
+
+                <h1>Manual room editor</h1>
+
+                <p>
+                    Drag, rotate and arrange furniture
+                    with Roomwise's 3D room planner.
+                </p>
+
+                <button id="createProjectBtn">
+                    + New project
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROJECTS -->
+        <section id="projects" class="projects-section">
+
+            <h2>Saved project names</h2>
+
+            <div id="projectGrid" class="project-grid">
+
+            </div>
+
+        </section>
+
+
+        <!-- FURNITURE LIBRARY -->
+        <section id="furnitureLibrary" class="furniture-section">
+
+            <h2>Furniture Library</h2>
+
+            <p>Select furniture to add it to your 3D room.</p>
+
+            <div class="furniture-grid">
+
+                <button class="tool-btn" id="addChair">
+                    🪑 Add Chair
+                </button>
+
+                <button class="tool-btn" id="addTable">
+                    🪵 Add Table
+                </button>
+
+                <button class="tool-btn" id="addSofa">
+                    🛋️ Add Sofa
+                </button>
+
+                <button class="tool-btn" id="addBed">
+                    🛏️ Add Bed
+                </button>
+
+                <button class="tool-btn" id="addWardrobe">
+                    🚪 Add Wardrobe
+                </button>
+
+                <button class="tool-btn" id="addLamp">
+                    💡 Add Lamp
+                </button>
+
+                <button class="tool-btn" id="addPlant">
+                    🪴 Add Plant
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- 3D ROOM EDITOR -->
+        <section id="editor" class="editor-section">
+
+            <div class="editor-header">
+
+                <h2>3D Room Editor</h2>
+
+                <p>
+                    Add furniture and arrange your room the way you like.
+                </p>
+
+            </div>
+
+            <div class="editor-layout">
+
+                <!-- 3D CANVAS -->
+                <div class="canvas-container">
+
+                    <div id="roomCanvas">Loading 3D editor…</div>
+
+                </div>
+
+
+                <!-- ROOM TOOLS -->
+                <div class="editor-tools">
+
+                    <h3>Room Tools</h3>
+
+                    <button class="tool-btn" id="rotateLeft">
+                        ↶ Rotate Left
+                    </button>
+
+                    <button class="tool-btn" id="rotateRight">
+                        ↷ Rotate Right
+                    </button>
+
+                    <button class="tool-btn" id="deleteFurniture">
+                        🗑 Delete Furniture
+                    </button>
+
+                    <button class="tool-btn" id="resetRoom">
+                        ↻ Reset Room
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- CREATE PROJECT MODAL -->
+<div id="projectModal" class="modal">
+
+    <div class="modal-content">
+
+        <h2>Create New Project</h2><p>Only the project name and type are saved on this device.</p>
+
+        <input
+            type="text"
+            id="projectName"
+            placeholder="Enter project name"
+        >
+
+        <select id="roomType">
+
+            <option value="Bedroom">Bedroom</option>
+            <option value="Living Room">Living Room</option>
+            <option value="Kitchen">Kitchen</option>
+            <option value="Study Room">Study Room</option>
+
+        </select>
+
+        <div class="modal-buttons">
+
+            <button id="saveProjectBtn">
+                Save Project
+            </button>
+
+            <button id="cancelProjectBtn">
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script defer src="js/projects.js"></script>
+<script type="module" src="js/editor.js"></script>
+
+</body>
+</html>
