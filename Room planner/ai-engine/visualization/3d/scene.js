@@ -15,25 +15,33 @@ function disposeTree(root) {
 /** Create a demand-rendered, selectable Three.js view of the AI's layout. */
 export function createRoomViewer(container, callbacks = {}) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xe8e9e3);
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 250);
+  scene.background = new THREE.Color(0xe9e4d9);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.045, 250);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false,
     powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(container.clientWidth || 1, container.clientHeight || 1, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.04;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
   renderer.domElement.tabIndex = 0;
   renderer.domElement.setAttribute('aria-label', 'Interactive 3D room. Drag to orbit; use two fingers to pan and zoom.');
   renderer.domElement.style.touchAction = 'none';
   container.replaceChildren(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xf8f7ef, 0x87918a, 2.05));
-  const keyLight = new THREE.DirectionalLight(0xfff5e5, 2.3);
-  keyLight.position.set(-5, 10, 7);
+  scene.add(new THREE.HemisphereLight(0xfff9ed, 0xc8ab95, 1.55));
+  const keyLight = new THREE.DirectionalLight(0xffefd8, 2.25);
+  keyLight.position.set(-6, 8, 4);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1536, 1536);
+  keyLight.shadow.normalBias = .014;
+  keyLight.shadow.bias = -.00016;
+  keyLight.shadow.radius = 3;
   scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight(0xd9e7f0, 0.75);
+  const fillLight = new THREE.DirectionalLight(0xd9e7f0, 0.5);
   fillLight.position.set(6, 5, -5);
   scene.add(fillLight);
 
@@ -54,7 +62,10 @@ export function createRoomViewer(container, callbacks = {}) {
     renderingFrame = true;
     const stillMoving = cameraController.controls.update();
     cameraController.keepCameraClear();
-    if (needsRender || stillMoving) renderer.render(scene, camera);
+    if (needsRender || stillMoving) {
+      roomRoot?.userData.cutaway(camera.position);
+      renderer.render(scene, camera);
+    }
     needsRender = false;
     renderingFrame = false;
     if (stillMoving && !animationFrame) animationFrame = requestAnimationFrame(drawFrame);
@@ -195,9 +206,16 @@ export function createRoomViewer(container, callbacks = {}) {
     furnitureGroups = [];
     selectedGroup = null;
     callbacks.onSelect?.(null);
-    roomRoot = createRoom(room);
+    const extent = Math.hypot(room.length,room.width) * .5 + 1.8;
+    keyLight.position.set(-6,8,4).setLength(extent + 9);
+    Object.assign(keyLight.shadow.camera, {
+      left:-extent, right:extent, top:extent, bottom:-extent, far:2*extent+18
+    });
+    keyLight.shadow.camera.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate = true;
+    roomRoot = createRoom(room, furniture);
     scene.add(roomRoot);
-    furnitureGroups = furniture.map(item => createFurniture(item, room));
+    furnitureGroups = furniture.map(item => createFurniture(item, room, furniture));
     furnitureGroups.forEach(group => scene.add(group));
     cameraController.setFurnitureGroups(furnitureGroups);
     cameraController.preset('perspective');

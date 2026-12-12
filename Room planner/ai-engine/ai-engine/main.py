@@ -8,6 +8,7 @@ from typing import Any
 from .furniture import Furniture
 from .hill_climbing import hill_climb
 from .room import Room
+from .grouping import grouped_layout
 from .rules import SearchStatus, find_valid_layout
 from .scoring import score_layout
 from .vastu import vastu_recommendations
@@ -53,6 +54,8 @@ def recommend_layout(payload: Mapping[str, Any]) -> dict[str, Any]:
                 "room": result_room, "furniture": [], "score": 0, "vastu": [],
                 "search_status": search.status.value}
     layout = hill_climb(room, search.layout, preferences)
+    if preferences.get("group_furniture"):
+        layout = grouped_layout(room, furniture, layout, preferences)
     output_items = [{"id": item.id, "name": item.name,
                      "width": item.placed_width, "depth": item.placed_depth,
                      "x": item.x, "y": item.y, "rotated": item.rotated}

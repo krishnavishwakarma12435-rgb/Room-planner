@@ -113,3 +113,10 @@
 #advice ul { padding-left: 20px; }
 .name-wrap { overflow-wrap: anywhere; }
 .furniture-row > * { min-width: 0; }
+.room-3d-canvas { height:clamp(355px,56vh,650px); }
+.room-3d-canvas:not([hidden]) ~ .legend { display:none; }
+.result-card { min-width:0; }
+.camera-toolbar button,.view-switch-button { font-size:12px; }
+@media(min-width:1050px){
+  .planner-grid { max-width:1500px; grid-template-columns:minmax(365px,36%) minmax(0,1fr); }
+}

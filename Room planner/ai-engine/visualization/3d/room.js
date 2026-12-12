@@ -1,113 +1,95 @@
-import * as THREE from 'three';
+import * as T from 'three';
+import {box, mesh, finish, floorFinish, shadow, garden} from './materials.js';
 
-const WALL_HEIGHT = 2.7;
-const WALL_THICKNESS = 0.1;
+export const WALL_HEIGHT=2.75;
+const trim=0xf6eddf;
 
-function addBox(parent, size, position, material) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
-  mesh.position.set(...position);
-  parent.add(mesh);
-  return mesh;
-}
-
-function wallAnchor(room, opening) {
-  const along = opening.position + opening.width / 2;
-  if (opening.wall === 'north') return [along - room.length / 2, -room.width / 2];
-  if (opening.wall === 'south') return [along - room.length / 2, room.width / 2];
-  if (opening.wall === 'west') return [-room.length / 2, along - room.width / 2];
-  return [room.length / 2, along - room.width / 2];
-}
-
-function addDoorway(group, room, opening, frameMaterial) {
-  const [x, z] = wallAnchor(room, opening);
-  const openingHeight = 2.1;
-  const postWidth = 0.06;
-  const sideWall = opening.wall === 'north' || opening.wall === 'south';
-  const span = opening.width;
-  if (sideWall) {
-    const wallZ = z;
-    addBox(group, [postWidth, openingHeight, 0.14], [x - span / 2, openingHeight / 2, wallZ], frameMaterial);
-    addBox(group, [postWidth, openingHeight, 0.14], [x + span / 2, openingHeight / 2, wallZ], frameMaterial);
-    addBox(group, [span + postWidth, postWidth, 0.14], [x, openingHeight, wallZ], frameMaterial);
-  } else {
-    addBox(group, [0.14, openingHeight, postWidth], [x, openingHeight / 2, z - span / 2], frameMaterial);
-    addBox(group, [0.14, openingHeight, postWidth], [x, openingHeight / 2, z + span / 2], frameMaterial);
-    addBox(group, [0.14, postWidth, span + postWidth], [x, openingHeight, z], frameMaterial);
+// In local wall coordinates +z always points into the room.
+function wall(room,side,span,angle,x,z,items) {
+  const g=new T.Group();
+  g.rotation.y=angle;
+  g.position.set(x,0,z);
+  const b=(...args)=>box(g,...args);
+  const plaster=finish(side==='north'?0x9cafa2:0xe4daca);
+  b(plaster,0,WALL_HEIGHT/2,-.076,span+.014,WALL_HEIGHT,.15);
+  b(trim,0,2.71,.008,span,.08,.045);
+  b(trim,0,.058,.006,span,.116,.024);
+  const wood=finish(0x925d39,'oak');
+  for(const type of ['door','window']) {
+    const opening=room[type];
+    if(opening?.wall!==side) continue;
+    const w=opening.width;
+    const u=(opening.position+w/2-span/2)*(['south','west'].includes(side)?-1:1);
+    if(type==='door') {
+      b(wood,u,1.07,.031,w,2.14,.044);
+      for(const i of [-1,1]) b(trim,u+i*w/2,1.1,.053,.064,2.2,.061);
+      b(trim,u,2.18,.055,w+.064,.072,.063);
+      for(const y of [.57,1.57]) b(0x764a30,u,y,.056,w*.74,.813,.013,.006);
+      b(0xd7ad66,u+w*.32,1.03,.107,.165,.035,.07,.015);
+    } else {
+      const light=garden();
+      b(light,u,1.59,.028,w,1.48,.035);
+      for(const i of [-1,0,1]) b(trim,u+i*w/2,1.59,.061,.045,1.52,.082);
+      for(const y of [.85,1.85,2.33]) b(trim,u,y,.064,w+.05,.05,.09);
+      b(trim,u,.825,.084,w+.16,.055,.24);
+      b(0x553f2c,u,2.505,.125,w+.36,.028,.035);
+      const drape=finish(0xeee1cb,'fabric');
+      for(const i of [-1,1]) for(let j=0;j<6;j++) {
+        b(drape,u+i*(w/2+.12-j*.058),1.295,.14+.033*(j%2),.081,2.398,.075,.035);
+      }
+    }
   }
-
-  // Match the backend's 0.75 m inward strip and along-wall side margins.
-  const clearance = 0.75;
-  const marginStart = Math.max(0, opening.position - clearance);
-  const marginEnd = Math.min(sideWall ? room.length : room.width, opening.position + span + clearance);
-  const stripWidth = marginEnd - marginStart;
-  const stripDepth = Math.min(clearance, sideWall ? room.width : room.length);
-  const patch = new THREE.Mesh(
-    new THREE.PlaneGeometry(sideWall ? stripWidth : stripDepth, sideWall ? stripDepth : stripWidth),
-    new THREE.MeshBasicMaterial({ color: 0xdcb783, transparent: true, opacity: 0.24,
-      side: THREE.DoubleSide, depthWrite: false })
-  );
-  patch.rotation.x = -Math.PI / 2;
-  if (sideWall) {
-    const patchX = marginStart + stripWidth / 2 - room.length / 2;
-    const patchZ = opening.wall === 'north' ? -room.width / 2 + stripDepth / 2
-      : room.width / 2 - stripDepth / 2;
-    patch.position.set(patchX, 0.018, patchZ);
-  } else {
-    const patchZ = marginStart + stripWidth / 2 - room.width / 2;
-    const patchX = opening.wall === 'west' ? -room.length / 2 + stripDepth / 2
-      : room.length / 2 - stripDepth / 2;
-    patch.position.set(patchX, 0.018, patchZ);
+  if(side==='north' && ![room.window,room.door].some(o=>o?.wall===side)) {
+    const anchor=items.find(i=>/bed|sofa/i.test(i.name));
+    const center=anchor ? anchor.x+anchor.width/2-room.length/2 : 0;
+    for(const i of [-1,1]) {
+      const u=T.MathUtils.clamp(center,-span/2+.74,span/2-.74)+i*.34;
+      b(wood,u,1.89,.031,.605,.815,.053);
+      b(0xfff5e1,u,1.89,.06,.562,.774,.013);
+      const disc=(dx,y,r,color)=>mesh(g,new T.CircleGeometry(r,48),color,u+dx,y,.069+(y<1.9?.002:0));
+      disc(i*.064,2.025,.123,i>0?0xc67d48:0xc09c62);
+      disc(-i*.04,1.831,.19,i>0?0x416356:0xa54f36);
+    }
   }
-  group.add(patch);
+  g.traverse(o=>{o.castShadow=false;});
+  return g;
 }
 
-function addWindow(group, room, opening, frameMaterial, glassMaterial) {
-  const [x, z] = wallAnchor(room, opening);
-  const windowHeight = 1.05;
-  const windowY = 1.45;
-  const frame = 0.055;
-  const sideWall = opening.wall === 'north' || opening.wall === 'south';
-  if (sideWall) {
-    addBox(group, [opening.width, windowHeight, 0.045], [x, windowY, z], glassMaterial);
-    addBox(group, [opening.width + frame, frame, 0.12], [x, windowY - windowHeight / 2, z], frameMaterial);
-    addBox(group, [opening.width + frame, frame, 0.12], [x, windowY + windowHeight / 2, z], frameMaterial);
-    addBox(group, [frame, windowHeight, 0.12], [x - opening.width / 2, windowY, z], frameMaterial);
-    addBox(group, [frame, windowHeight, 0.12], [x + opening.width / 2, windowY, z], frameMaterial);
-  } else {
-    addBox(group, [0.045, windowHeight, opening.width], [x, windowY, z], glassMaterial);
-    addBox(group, [0.12, frame, opening.width + frame], [x, windowY - windowHeight / 2, z], frameMaterial);
-    addBox(group, [0.12, frame, opening.width + frame], [x, windowY + windowHeight / 2, z], frameMaterial);
-    addBox(group, [0.12, windowHeight, frame], [x, windowY, z - opening.width / 2], frameMaterial);
-    addBox(group, [0.12, windowHeight, frame], [x, windowY, z + opening.width / 2], frameMaterial);
+export function createRoom(room,items) {
+  const group=new T.Group();
+  const l=room.length, w=room.width;
+  box(group,0x865636,0,-.087,0,l,.166,w);
+  const plane=mesh(group,new T.PlaneGeometry(l,w),floorFinish(l,w),0,0,0);
+  plane.rotation.x=-Math.PI/2;
+  plane.castShadow=false;
+  const carpet=finish(0xd9c5a1,'fabric');
+  const rw=Math.min(3,l*.63), rd=Math.min(2.15,w*.54);
+  const rug=new T.Group();
+  group.add(rug);
+  box(rug,carpet,0,.007,0,rw,.013,rd);
+  for(const sign of [-1,1]) {
+    for(const [margin,size,color] of [[.045,.017,0x886746],[.105,.045,0x527063],[.15,.012,0x956c4a]]) {
+      box(rug,color,sign*(rw/2-margin),.015,0,size,.002,rd-2*margin);
+      box(rug,color,0,.015,sign*(rd/2-margin),rw-2*margin,.002,size);
+    }
+    for(let j=-7;j<=7;j++) {
+      const mark=box(rug,0x986849,j*rw*.049,.016,sign*rd*.339,.056,.002,.056);
+      mark.rotation.y=Math.PI/4;
+    }
   }
-}
-
-/** Build a lightweight room shell around the backend's unchanged meter dimensions. */
-export function createRoom(room) {
-  const group = new THREE.Group();
-  group.name = 'Room shell';
-  const floorMaterial = new THREE.MeshStandardMaterial({ color: 0xd9d4c8, roughness: 0.88 });
-  const wallMaterial = new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: 0.92,
-    transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false });
-  const frameMaterial = new THREE.MeshStandardMaterial({ color: 0xfaf8f0, roughness: 0.65 });
-  const glassMaterial = new THREE.MeshStandardMaterial({ color: 0x9ebdc0, transparent: true,
-    opacity: 0.5, roughness: 0.25, metalness: 0.05 });
-  addBox(group, [room.length, 0.12, room.width], [0, -0.06, 0], floorMaterial);
-  addBox(group, [room.length, WALL_HEIGHT, WALL_THICKNESS], [0, WALL_HEIGHT / 2, -room.width / 2], wallMaterial);
-  addBox(group, [room.length, WALL_HEIGHT, WALL_THICKNESS], [0, WALL_HEIGHT / 2, room.width / 2], wallMaterial);
-  addBox(group, [WALL_THICKNESS, WALL_HEIGHT, room.width], [-room.length / 2, WALL_HEIGHT / 2, 0], wallMaterial);
-  addBox(group, [WALL_THICKNESS, WALL_HEIGHT, room.width], [room.length / 2, WALL_HEIGHT / 2, 0], wallMaterial);
-
-  if (room.door) addDoorway(group, room, room.door, frameMaterial);
-  if (room.window) addWindow(group, room, room.window, frameMaterial, glassMaterial);
-
-  // A fine floor grid helps users judge scale without adding a heavy texture.
-  const gridSize = Math.min(room.length, room.width);
-  const divisions = Math.max(2, Math.ceil(gridSize * 2));
-  const grid = new THREE.GridHelper(gridSize, divisions, 0xb8b8aa, 0xcac8bc);
-  grid.position.y = 0.004;
-  group.add(grid);
+  shadow(group,l*1.19,w*1.19);
+  group.children.at(-1).position.y=-.175;
+  const walls=[
+    wall(room,'north',l,0,0,-w/2,items),wall(room,'south',l,Math.PI,0,w/2,items),
+    wall(room,'west',w,Math.PI/2,-l/2,0,items),wall(room,'east',w,-Math.PI/2,l/2,0,items)
+  ];
+  group.add(...walls);
+  const ceiling=mesh(group,new T.PlaneGeometry(l,w),trim,0,WALL_HEIGHT,0);
+  ceiling.rotation.x=Math.PI/2;
+  ceiling.castShadow=false;
+  group.userData.cutaway=({x,z})=>{
+    walls[0].visible=z>-w/2; walls[1].visible=z<w/2;
+    walls[2].visible=x>-l/2; walls[3].visible=x<l/2;
+  };
   return group;
 }
-
-export { WALL_HEIGHT };

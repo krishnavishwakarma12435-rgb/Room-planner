@@ -72,14 +72,19 @@ export function createCameraControls(camera, canvas, room, invalidate) {
     const target = new THREE.Vector3(0, 0.8, 0);
     const maxRoomSide = Math.max(roomDimensions.length, roomDimensions.width);
     let position;
-    if (name === 'top') {
+    if (name === 'inside') {
+      target.set(0, 1.13, -roomDimensions.width * .32);
+      position = new THREE.Vector3(roomDimensions.length*.18, 1.56, roomDimensions.width*.47);
+    } else if (name === 'top') {
       position = new THREE.Vector3(0, maxRoomSide * 1.8, 0.001);
     } else if (name === 'front') {
       position = new THREE.Vector3(0, 3.0, maxRoomSide * 1.65);
     } else if (name === 'side') {
       position = new THREE.Vector3(maxRoomSide * 1.65, 3.0, 0);
     } else {
-      position = new THREE.Vector3(maxRoomSide, maxRoomSide * 1.05, maxRoomSide * 1.25);
+      const span = Math.max(4.45, maxRoomSide) * Math.max(1,1.24/camera.aspect);
+      target.y = 1.02;
+      position = new THREE.Vector3(span*.62, span*.92, span*1.18);
     }
     const offset = position.clone().sub(target);
     if (offset.length() < minDistance) position = target.clone().add(offset.setLength(minDistance));
@@ -125,7 +130,7 @@ export function createCameraControls(camera, canvas, room, invalidate) {
       camera.position.copy(distances[0][1]);
     }
 
-    // Walls are translucent for inspection; still push the camera out of their
+    // Keep the camera clear of the cutaway walls and their
     // thin physical bands if the user pans or focuses directly through one.
     const halfLength = roomDimensions.length / 2;
     const halfWidth = roomDimensions.width / 2;

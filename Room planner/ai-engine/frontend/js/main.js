@@ -50,11 +50,17 @@
   }
 
   const initial = saved?.room || { length, width };
+  if (!saved && Object.hasOwn(templates,template)) {
+    initial.window = {wall:'west', position:1.5, width:1.5};
+    initial.door = {wall:'south', position:length-1.2, width:.9};
+    document.querySelector('.opening-details').open = true;
+  }
   document.getElementById('room-length').value = initial.length;
   document.getElementById('room-width').value = initial.width;
   if (saved) {
     saved.furniture.forEach(item => addFurniture(item.name, [item.width, item.depth]));
     document.getElementById('keep-center-open').checked = saved.preferences.keep_center_open;
+    document.getElementById('group-furniture').checked = saved.preferences.group_furniture ?? true;
   } else names.forEach(name => addFurniture(name));
   document.getElementById('add-furniture').addEventListener('click', () => {
     addFurniture(picker.value);
@@ -197,13 +203,14 @@
       return;
     }
     const version = revision;
+    const prefer3d = selectedView === '3d' || !form.dataset.generated;
     submit.disabled = true;
     submit.textContent = 'Finding a thoughtful fit…';
     message.hidden = true;
     try {
       const payload = { room, furniture,
         preferences: { keep_center_open: document.getElementById('keep-center-open').checked,
-          prefer_walls: true } };
+          group_furniture: document.getElementById('group-furniture').checked, prefer_walls: true } };
       const result = await window.RoomApi.optimize(payload);
       if (revision !== version) return;
       if (!result.success) {
@@ -232,6 +239,8 @@
       document.getElementById('result-heading').textContent = 'A place for everything.';
       document.getElementById('layout-summary').textContent = `${result.furniture.length} pieces arranged · ${room.length} × ${room.width} m room`;
       document.getElementById('score-label').textContent = `Layout fit ${result.score}/100`;
+      form.dataset.generated = 'yes';
+      if (prefer3d) void show3d();
     } catch (error) {
       if (version !== revision) return;
       setMessage(error.message || 'Could not reach the planner. Is the server running?', 'error');
@@ -240,5 +249,5 @@
       submit.innerHTML = 'Find my layout <span aria-hidden="true">→</span>';
     }
   });
-  if (saved) form.requestSubmit();
+  if (saved || Object.hasOwn(templates,template)) form.requestSubmit();
 })();
