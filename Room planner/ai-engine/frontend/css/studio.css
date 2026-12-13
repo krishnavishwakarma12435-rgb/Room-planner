@@ -1,0 +1,403 @@
+body {
+    background: #f6f2ea;
+    color: #302b24;
+}
+
+.hero,
+#editor .studio-view {
+    position: relative;
+    overflow: hidden
+}
+
+.shred {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    pointer-events: none;
+    z-index: 10
+}
+
+.shred i {
+    flex: 1;
+    background: #332f28;
+    margin-right: -1px
+}
+
+.shred i:nth-child(odd) {
+    background: #403b32
+}
+
+#workspace {
+    min-height: 0;
+    background: #f6f2ea
+}
+
+#workspace .sidebar {
+    height: auto;
+    min-height: 0;
+    position: static;
+    background: #ede6db
+}
+
+#workspace .project-card {
+    background: #fffcf8;
+    border: 1px solid #ded5c6;
+    box-shadow: none;
+    transition: transform .25s
+}
+
+#workspace .project-card:hover {
+    transform: translateY(-4px)
+}
+
+#workspace h1,
+#workspace h2 {
+    font-family: Georgia, serif;
+    font-weight: 400
+}
+
+#editor {
+    background: #272620;
+    color: #f7f2e8;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 16px 2vw;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 510px;
+    border-radius: 0;
+    box-sizing: border-box;
+    gap: 10px
+}
+
+#editor .studio-heading,
+#editor .studio-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    gap: 10px
+}
+
+#editor .studio-heading h2 {
+    font: 400 clamp(25px, 3vw, 43px) Georgia, serif;
+    margin: 0;
+    color: inherit
+}
+
+#editor .studio-heading p,
+#editor .studio-heading .studio-kicker {
+    display: none
+}
+
+#editor .studio-heading a {
+    font-size: 13px;
+    color: #ebd9bf
+}
+
+#editor .studio-bar {
+    font: 11px system-ui;
+    letter-spacing: .07em;
+    color: #dfcfb8;
+    flex-wrap: wrap
+}
+
+#editor .editor-layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr) 235px;
+    align-items: stretch;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+    margin: 0
+}
+
+#editor .editor-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    overflow: auto;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+    padding: 16px;
+    background: #34322c;
+    border-radius: 12px;
+    color: #f7f2e8;
+    scrollbar-width: thin;
+    scrollbar-color: #99896f transparent
+}
+
+#editor .editor-tools>* {
+    flex-shrink: 0;
+    margin: 0
+}
+
+#editor .editor-tools h3 {
+    font: 25px Georgia;
+    color: #fff6e9
+}
+
+#editor .editor-tools :is(label, p) {
+    font: 13px/1.45 system-ui;
+    color: #ded5c7
+}
+
+#editor :is(select, input) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #686153;
+    background: #26251f;
+    color: white;
+    border-radius: 6px;
+    padding: 6px;
+    min-height: 34px
+}
+
+#editor button {
+    cursor: pointer;
+    background: #49463e;
+    color: #fff9ef;
+    border: 1px solid #625c50;
+    padding: 9px 11px;
+    font: 13px system-ui;
+    border-radius: 7px;
+    margin: 0;
+    transition: background .2s, transform .2s
+}
+
+#editor button:hover:enabled {
+    background: #665d4c;
+    transform: translateY(-1px)
+}
+
+#editor button:disabled {
+    opacity: .5;
+    cursor: default
+}
+
+#editor .studio-view {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    gap: 8px;
+    grid-column: 2;
+    grid-row: 1
+}
+
+#editor .view-switch {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0
+}
+
+#editor .view-switch button {
+    width: auto;
+    white-space: nowrap
+}
+
+#editor .view-switch .ai-action,
+#editor #saveDesign {
+    background: #ebd2a9;
+    color: #261f14;
+    font-weight: 600
+}
+
+#editor .view-switch .ai-action:hover {
+    background: #ffe8bf
+}
+
+#editor #roomCanvas {
+    position: relative;
+    display: block;
+    flex: 1 1 0;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #e9e2d8
+}
+
+#editor #roomCanvas canvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    touch-action: none
+}
+
+#editor .studio-caption {
+    font: 12px system-ui;
+    color: #e1d8ca;
+    margin: 0;
+    padding: 0
+}
+
+.analysis-result:not(:empty) {
+    display: block;
+    padding: 9px 12px;
+    border-left: 3px solid #d7bb89;
+    background: #37352c;
+    color: #fbe7c4;
+    font: 13px/1.5 system-ui;
+    max-height: 78px;
+    overflow: auto
+}
+
+#editor.expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    min-height: 0
+}
+
+body:has(#editor.expanded) {
+    overflow: hidden
+}
+
+#editor.expanded :is(.studio-heading, .studio-bar),
+#editor .drawer,
+#editor .walkpad {
+    display: none
+}
+
+#editor.walking .editor-layout {
+    grid-template-columns: 1fr
+}
+
+#editor.walking .studio-view {
+    grid-column: 1
+}
+
+#editor.walking .editor-tools,
+#editor.walking .view-switch button:not(.walk-toggle),
+#editor.walking .analysis-result {
+    display: none !important
+}
+
+#editor.walking .walkpad {
+    position: absolute;
+    bottom: 55px;
+    left: 12px;
+    display: flex;
+    gap: 4px
+}
+
+#editor .walkpad button {
+    touch-action: none;
+    user-select: none;
+    background: #282620cb
+}
+
+@media(max-width:1100px) {
+    #editor .editor-layout {
+        grid-template-columns: 1fr
+    }
+
+    #editor .studio-view {
+        grid-column: 1
+    }
+
+    #editor .drawer {
+        display: block
+    }
+
+    #editor .editor-tools {
+        display: none;
+        position: absolute;
+        top: 94px;
+        bottom: 25px;
+        width: min(260px, 86%);
+        z-index: 4;
+        box-shadow: 0 8px 35px #0004
+    }
+
+    #editor .editor-tools:last-child {
+        right: 0
+    }
+
+    #editor [data-panel=pieces] .editor-tools:first-child,
+    #editor [data-panel=details] .editor-tools:last-child {
+        display: flex
+    }
+}
+
+@media(max-width:720px) {
+    #workspace {
+        display: block
+    }
+
+    #workspace .sidebar {
+        width: 100%;
+        padding: 12px
+    }
+
+    #workspace .sidebar nav {
+        display: flex;
+        flex-direction: row;
+        overflow: auto
+    }
+
+    #workspace .nav-link {
+        white-space: nowrap
+    }
+
+    #workspace .sidebar-bottom,
+    #workspace .menu-label,
+    #workspace .welcome-art {
+        display: none
+    }
+
+    #workspace main {
+        width: 100%;
+        margin: 0;
+        padding: 15px
+    }
+
+    #editor {
+        padding: 12px;
+        gap: 7px
+    }
+
+    #editor .view-switch button,
+    #editor .walkpad button {
+        padding: 8px;
+        font-size: 12px
+    }
+
+    #editor .studio-bar>span:first-child {
+        display: none
+    }
+
+    #editor .view-switch {
+        gap: 4px
+    }
+
+    #editor .editor-tools {
+        top: 110px
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto !important
+    }
+
+    body * {
+        animation: none !important;
+        transition: none !important
+    }
+}
