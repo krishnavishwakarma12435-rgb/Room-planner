@@ -4,37 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Roomwise | Smart Room Planner</title>
+    <title>Roomly | Smart Room Planner</title>
 
     <link rel="stylesheet" href="css/style.css">
-
-    <script type="module" src="js/dashboard.js"></script>
+    <link rel="stylesheet" href="css/planner.css">
+    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/planner.js"></script><script type="module" src="js/design.js"></script>
+    
 </head>
 
 <body>
 
-    <div class="app-container">
+    <section class="hero" id="home">
+<header class="hero-nav"><a href="#home" class="brand">ROOMLY.</a><div><a href="#projects">Projects</a><a href="#editor">Room studio</a></div></header>
+<div class="hero-copy"><span>THE ART OF LIVING · INTERIOR STUDIO</span><h1>Spaces to<br>feel at home.</h1><p>Imagine, arrange and personalize your space in 3D.</p><a class="hero-action" href="#designModes">Start designing ↗</a></div>
+<div class="hero-foot">01 / THE LIVING COLLECTION <span>SCROLL TO EXPLORE ↓</span></div>
+</section>
+<section id="designModes" class="design-modes"><span>ROOMLY / PERSONAL DESIGN</span><h2>Every space begins with you.</h2><div class="mode-grid"><button id="scratchMode"><strong>01 / Design from scratch</strong><span>Discover furniture, palettes and complete room ideas.</span></button><button id="existingMode"><strong>02 / Use existing furniture</strong><span>Upload your pieces and discover better arrangements.</span></button></div><form id="designForm" hidden><h3 id="modeTitle"></h3><div class="mode-fields"><label>Project name<input id="designName" required value="My room"></label><label>Room<select id="designType"></select></label><label>Width (m)<input id="designW" type="number" min="3" max="12" step=".1" value="6" required></label><label>Length (m)<input id="designD" type="number" min="3" max="12" step=".1" value="6" required></label><label>Height (m)<input id="designH" type="number" min="2.4" max="5" step=".1" value="3" required></label><label>Style<select id="designStyle"><option>Modern Luxury</option><option>Minimalist</option><option>Dark Luxury</option><option>Traditional</option></select></label><label>Wall colour<input id="designWall" type="color" value="#d9cfc0"></label><label>Floor colour<input id="designFloor" type="color" value="#a98461"></label></div><div id="uploadPanel" hidden><h3>Your furniture</h3><p>Photos stay in this browser session. Select the closest model and enter actual measurements in metres.</p><label>Gallery <input id="gallery" type="file" accept="image/*" multiple></label><label>Camera <input id="capture" type="file" accept="image/*" capture="environment"></label><div id="photoItems"></div></div><button class="mode-action" type="submit">Recommend layouts</button></form><div id="recommendations" aria-live="polite"></div></section><div class="app-container" id="workspace">
 
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="logo">
                 <span class="logo-icon">R</span>
-                <h2>Roomwise</h2>
+                <h2>Roomly</h2>
             </div>
 
             <p class="menu-label">MENU</p>
 
             <nav>
-                <a href="/" class="nav-link active">Dashboard</a>
-                <a href="editor.html" class="nav-link">Manual 3D editor</a>
-                <a href="#projects" class="nav-link">My Projects</a>
-                <a href="#templates" class="nav-link">Room templates</a>
-                <a href="planner.html#library" class="nav-link">Furniture Library</a>
+                <a href="#" class="nav-link active">⌂ Dashboard</a>
+                <a href="#" class="nav-link">▦ My Projects</a>
+                <a href="#" class="nav-link">▣ Furniture Library</a>
+                <a href="#" class="nav-link">⚙ Settings</a>
             </nav>
 
             <div class="sidebar-bottom">
                 <p>Design your dream space.</p>
-                <span>Roomwise © 2026</span>
+                <span>Roomly © 2026</span>
             </div>
         </aside>
 
@@ -68,31 +75,94 @@
                 <div class="welcome-art">🏡</div>
             </section>
 
-            <section id="projects" class="projects-section">
+            <!-- Create Project Modal -->
+            <div id="projectModal" class="project-modal" style="display: none;">
+
+                <div class="modal-content">
+
+                    <h2>Create New Project</h2>
+                    <p>Start designing your dream room.</p>
+
+                    <label for="projectName">Project Name</label>
+
+                    <input
+                        type="text"
+                        id="projectName"
+                        placeholder="Enter project name"
+                    >
+
+                    <label for="roomType">Room Type</label>
+
+                    <select id="roomType">
+                        <option value="Bedroom">Bedroom</option>
+                        <option value="Living Room">Living Room</option>
+                        <option value="Kitchen">Kitchen</option>
+                        <option value="Study Room">Study Room</option>
+                        <option value="Dining Room">Dining Room</option>
+                    </select>
+
+                    <div class="modal-buttons">
+
+                        <button id="saveProjectBtn">
+                            Create Project
+                        </button>
+
+                        <button id="cancelProjectBtn">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Projects -->
+            <section class="projects-section" id="projects">
+
                 <div class="section-heading">
-                    <h2>My Projects</h2>
-                    <span>In this tab</span>
+                    <div>
+                        <h2>My Projects</h2>
+                        <p>Your recent room designs</p>
+                    </div>
+
+                    <button class="text-btn">View all →</button>
                 </div>
-                <div id="recent" class="project-grid"></div>
-            </section>
-            <section id="templates" class="projects-section">
-                <h2>Start with a room template</h2>
-                <div class="project-grid">
-                    <a class="project-card" href="planner.html?template=living#planner">
+
+                <div class="project-grid" id="projectGrid">
+
+                    <article class="project-card">
                         <div class="project-image">🛋️</div>
-                        <h3>Living Room</h3><p>6 × 4 m · Sofa, table and chairs</p>
-                    </a>
-                    <a class="project-card" href="planner.html?template=bedroom#planner">
+                        <h3>Living Room</h3>
+                        <p>Last edited: Today</p>
+                    </article>
+
+                    <article class="project-card">
                         <div class="project-image">🛏️</div>
-                        <h3>Master Bedroom</h3><p>5 × 4 m · Bed, desk and wardrobe</p>
-                    </a>
-                    <a class="project-card" href="planner.html?template=dining#planner">
+                        <h3>Master Bedroom</h3>
+                        <p>Last edited: Yesterday</p>
+                    </article>
+
+                    <article class="project-card">
                         <div class="project-image">🍽️</div>
-                        <h3>Dining Room</h3><p>4 × 4 m · Table and four chairs</p>
-                    </a>
+                        <h3>Dining Room</h3>
+                        <p>Last edited: Recently</p>
+                    </article>
+
                 </div>
             </section>
+
+            <section class="editor-section" id="editor">
+                <header class="studio-heading"><div><span class="studio-kicker">ROOMLY / DESIGN STUDIO</span><h2>Make it yours.</h2><p>Shape your space, one detail at a time.</p></div><a href="#projects">← My projects</a></header>
+                <div class="studio-bar"><span>01 / ROOM WORKSPACE</span><span id="studioStatus" role="status">Loading 3D studio…</span></div>
+                <div class="editor-layout">
+                    <aside class="editor-tools"><span class="studio-kicker">01 / COLLECTION</span><h3>Furniture</h3><label>Design <select id="variant"><option>Modern</option><option>Classic</option><option>Minimal</option></select></label><p>Choose a piece to add.</p><button class="tool-btn" id="addChair">＋ Chair</button><button class="tool-btn" id="addTable">＋ Table</button><button class="tool-btn" id="addSofa">＋ Sofa</button><button class="tool-btn" id="addBed">＋ Bed</button><button class="tool-btn" id="addWardrobe">＋ Wardrobe</button></aside>
+                    <div class="studio-view"><div class="view-switch"><button class="tool-btn" id="interiorView">Interior view</button></div><div class="editor-canvas" id="roomCanvas"><div class="canvas-placeholder">Loading your 3D room…</div></div><div class="studio-caption">Drag empty space to orbit · Scroll to zoom · Drag furniture to move</div></div>
+                    <aside class="editor-tools"><span class="studio-kicker">02 / DETAILS</span><h3>Personalize</h3><label>Room <select id="layoutType"><option>Bedroom</option><option>Living Room</option><option>Kitchen</option><option>Study Room</option><option>Dining Room</option><option>Bathroom</option><option>Kids Room</option><option>Home Office</option><option>Balcony</option></select></label><button class="tool-btn" id="applyLayout">Load layout (replaces furniture)</button><label>Width (m) <input id="roomW" type="number" min="3" max="12" step=".5" value="8"></label><label>Length (m) <input id="roomD" type="number" min="3" max="12" step=".5" value="8"></label><label>Height (m) <input id="roomH" type="number" min="2.4" max="5" step=".1" value="3.6"></label><button class="tool-btn" id="applySize">Apply dimensions</button><label>Theme <select id="theme"><option>Modern Luxury</option><option>Minimalist</option><option>Dark Luxury</option><option>Traditional</option></select></label><label>Floor material <select id="floorMaterial"><option>Wood</option><option>Marble</option><option>Tile</option></select></label><label>Wall finish <input id="wallColor" type="color" value="#d9cfc0"></label><label>Floor finish <input id="floorColor" type="color" value="#a98461"></label><hr><p id="selectionLabel">Select furniture to edit</p><label>Item colour <input type="color" id="itemColor" value="#c7ad95"></label><label>Width scale % <input type="number" id="scaleX" min="25" max="200" value="100"></label><label>Depth scale % <input type="number" id="scaleZ" min="25" max="200" value="100"></label><label>Height scale % <input type="number" id="scaleY" min="25" max="200" value="100"></label><button class="tool-btn" id="applyItem">Apply item size</button><button class="tool-btn" id="saveDesign">Save design</button><button class="tool-btn" id="rotateItem">↻ Rotate 45°</button><button class="tool-btn" id="deleteItem">− Remove selected</button><button class="tool-btn" id="loadSuite">Load primary suite</button><button class="tool-btn" id="tourView">Cinematic orbit</button><button class="tool-btn" id="resetView">◎ Reset camera</button><button class="tool-btn studio-reset" id="resetRoom">Clear furniture</button></aside>
+                </div>
+            </section>
+
         </main>
     </div>
+
 </body>
 </html>
