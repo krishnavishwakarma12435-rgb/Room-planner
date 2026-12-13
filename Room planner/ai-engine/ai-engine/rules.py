@@ -141,5 +141,16 @@ def find_valid_layout(room: Room, furniture: Iterable[Furniture], grid_step: flo
     }
     rotated_search = _search_domains(room, items, all_domains, remaining_nodes,
                                      require_rotation=True)
-    return SearchResult(rotated_search.status, rotated_search.layout,
-                        first.nodes + rotated_search.nodes)
+    used = first.nodes + rotated_search.nodes
+    # A negative result on a coarse lattice does not prove geometric impossibility.
+    if (rotated_search.status is SearchStatus.PROVEN_NO_SOLUTION and grid_step > .1
+            and sum(p.width*p.depth for p in items) <= room.length*room.width+1e-8
+            and all(min(p.width,p.depth) <= min(room.length,room.width)+1e-8
+                    and max(p.width,p.depth) <= max(room.length,room.width)+1e-8
+                    for p in items)):
+        estimate = len(items)*2*(room.length/.1+2)*(room.width/.1+2)
+        if used >= max_nodes or estimate > 150000:
+            return SearchResult(SearchStatus.SEARCH_LIMIT_REACHED, None, used)
+        finer = find_valid_layout(room, items, grid_step=.1, max_nodes=max_nodes-used)
+        return SearchResult(finer.status, finer.layout, used+finer.nodes)
+    return SearchResult(rotated_search.status, rotated_search.layout, used)

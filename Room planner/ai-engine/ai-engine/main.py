@@ -6,11 +6,9 @@ from collections.abc import Mapping
 from typing import Any
 
 from .furniture import Furniture
-from .hill_climbing import hill_climb
+from .optimization import optimize
 from .room import Room
-from .grouping import grouped_layout
 from .rules import SearchStatus, find_valid_layout
-from .scoring import score_layout
 from .vastu import vastu_recommendations
 
 
@@ -48,14 +46,12 @@ def recommend_layout(payload: Mapping[str, Any]) -> dict[str, Any]:
         if search.status is SearchStatus.SEARCH_LIMIT_REACHED:
             message = "Search limit reached before a valid furniture arrangement was found."
         else:
-            message = "No valid furniture arrangement exists for this room and its clearances."
+            message = "No valid arrangement found at the tested positions. Check room dimensions and clearances."
         return {"success": False,
                 "message": message,
                 "room": result_room, "furniture": [], "score": 0, "vastu": [],
                 "search_status": search.status.value}
-    layout = hill_climb(room, search.layout, preferences)
-    if preferences.get("group_furniture"):
-        layout = grouped_layout(room, furniture, layout, preferences)
+    layout, score, detail, routes = optimize(room, furniture, search.layout, preferences)
     output_items = [{"id": item.id, "name": item.name,
                      "width": item.placed_width, "depth": item.placed_depth,
                      "x": item.x, "y": item.y, "rotated": item.rotated}
@@ -63,6 +59,6 @@ def recommend_layout(payload: Mapping[str, Any]) -> dict[str, Any]:
     return {"success": True,
             "message": "A valid room arrangement is ready.",
             "room": result_room, "furniture": output_items,
-            "score": score_layout(room, layout, preferences),
+            "score": score, "score_breakdown": detail, "walking_distances_m": routes,
             "vastu": vastu_recommendations(room, layout),
             "search_status": search.status.value}
