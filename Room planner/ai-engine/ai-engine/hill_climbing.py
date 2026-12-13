@@ -18,10 +18,22 @@ except ImportError:  # Support unittest discovery directly from this directory.
 
 def _neighbors(room: Room, layout: list[Furniture], index: int, step: float) -> Iterable[list[Furniture]]:
     item = layout[index]
+    if item.width != item.depth:
+        rotated = list(layout)
+        rotated[index] = item.placed(item.x, item.y, not item.rotated)
+        if is_valid_layout(room, rotated):
+            yield rotated
+    for j in range(index+1, len(layout)):
+        other = layout[j]
+        swapped = list(layout)
+        swapped[index] = item.placed(other.x, other.y, item.rotated)
+        swapped[j] = other.placed(item.x, item.y, other.rotated)
+        if is_valid_layout(room, swapped):
+            yield swapped
     for x, y in ((item.x + step, item.y), (item.x - step, item.y),
                  (item.x, item.y + step), (item.x, item.y - step)):
         candidate = list(layout)
-        candidate[index] = item.placed(x, y)
+        candidate[index] = item.placed(x, y, item.rotated)
         if is_valid_layout(room, candidate):
             yield candidate
 def hill_climb(room: Room, initial_layout: Iterable[Furniture],
