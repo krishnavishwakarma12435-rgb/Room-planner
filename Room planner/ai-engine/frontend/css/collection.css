@@ -1,0 +1,343 @@
+.custom-link {
+    display: inline-block;
+    margin: 14px 0 0 22px;
+    color: white;
+    text-underline-offset: 6px
+}
+
+#workspace:has(.collection) {
+    display: block;
+    background: #f8f6f0;
+    color: #2e3129;
+    min-height: auto;
+    padding: 0 clamp(18px, 5vw, 100px) 40px
+}
+
+#workspace:has(.collection) :is(.sidebar, .topbar, .welcome-section) {
+    display: none !important
+}
+
+#workspace:has(.collection) .main-content {
+    width: 100%;
+    max-width: 1500px;
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    background: transparent
+}
+
+#workspace>nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 1500px;
+    margin: auto;
+    padding: 16px 0;
+    border-bottom: 1px solid #dad7cb;
+    overflow-x: auto
+}
+
+#workspace>nav .logo {
+    display: flex;
+    align-items: center;
+    margin: 0 auto 0 0;
+    gap: 10px
+}
+
+#workspace>nav .logo-icon {
+    background: #374338;
+    color: white;
+    border-radius: 50%;
+    width: 33px;
+    height: 33px;
+    display: grid;
+    place-items: center
+}
+
+#workspace>nav .logo h2 {
+    font: 26px Georgia
+}
+
+#workspace>nav a {
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap
+}
+
+#workspace>nav .nav-link {
+    font: 14px system-ui;
+    padding: 9px 12px;
+    display: block;
+    color: #494c41
+}
+
+#workspace>nav .nav-link:is(:hover, .active) {
+    background: #e7e8dc;
+    color: #334532;
+    border-radius: 40px
+}
+
+.collection {
+    padding: clamp(24px, 4vw, 60px) 0 20px
+}
+
+.collection-head,
+.tile-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px
+}
+
+.collection-head small {
+    font: 600 10px system-ui;
+    letter-spacing: .2em;
+    color: #68705a
+}
+
+#workspace .collection-head h2 {
+    font: 400 clamp(34px, 4.6vw, 76px)/1.1 Georgia;
+    margin: 9px 0 0;
+    letter-spacing: -.045em;
+    color: #30382e
+}
+
+.collection-head a,
+#workspace .project-grid button {
+    font: 14px system-ui;
+    color: #fffef7;
+    background: #374838;
+    padding: 14px 21px;
+    border: 0;
+    border-radius: 30px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    margin: 24px 0 22px;
+    overflow: auto;
+    scrollbar-width: thin
+}
+
+.filters button {
+    padding: 9px 16px;
+    border-radius: 30px;
+    white-space: nowrap;
+    background: none;
+    color: #514f43;
+    border: 1px solid #d4d1c7;
+    font: 14px system-ui;
+    cursor: pointer
+}
+
+.filters button:hover {
+    background: #ece9df
+}
+
+.filters button[aria-pressed=true] {
+    background: #333b30;
+    color: white;
+    border-color: #333b30
+}
+
+.room-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 34px 24px
+}
+
+.room-tile {
+    min-width: 0;
+    display: block;
+    background: none;
+    cursor: pointer;
+    border: none;
+    text-align: left;
+    padding: 0;
+    color: #2b3129;
+    animation: floatIn .45s ease both
+}
+
+.room-tile[hidden] {
+    display: none
+}
+
+.room-tile .visual {
+    background: var(--swatch);
+    overflow: hidden;
+    position: relative;
+    border-radius: 15px
+}
+
+.room-tile canvas {
+    width: 100%;
+    display: block;
+    height: auto;
+    transition: transform .55s cubic-bezier(.2, .6, .3, 1)
+}
+
+.room-tile:hover canvas,
+.room-tile:focus-visible canvas {
+    transform: scale(1.07)
+}
+
+.visual span,
+.visual b {
+    position: absolute;
+    top: 12px;
+    background: #fffdf3e8;
+    color: #384031;
+    font: 13px system-ui;
+    border-radius: 24px
+}
+
+.visual span {
+    left: 12px;
+    padding: 5px 10px
+}
+
+.visual b {
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    font-size: 19px
+}
+
+.room-tile:hover b {
+    background: #354336;
+    color: white
+}
+
+.tile-title {
+    font: clamp(24px, 2vw, 35px) Georgia;
+    margin: 13px 0 4px;
+    letter-spacing: -.025em
+}
+
+.tile-foot {
+    font: 14px system-ui;
+    color: #6b695e
+}
+
+#workspace #projects {
+    padding-top: 24px;
+    border-top: 1px solid #ded8cc;
+    margin: 24px 0 0
+}
+
+#workspace #projects .project-image {
+    display: none
+}
+
+#workspace #projectGrid article {
+    padding: 18px
+}
+
+#workspace #projectGrid h3 {
+    margin: 0 0 8px;
+    color: #30382e
+}
+
+#workspace #projectGrid button {
+    margin-top: 10px
+}
+
+#editor .studio-heading h2 {
+    font-size: clamp(22px, 2.4vw, 36px)
+}
+
+#editor .editor-tools button {
+    width: 100%
+}
+
+#editor .editor-tools div button+button {
+    margin-top: 6px
+}
+
+#editor .view-switch #interiorView {
+    margin: 0
+}
+
+#editor .view-switch .mood {
+    background: #5b4d3c
+}
+
+@keyframes floatIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}
+
+@media(max-width:920px) {
+    .room-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 14px
+    }
+
+    #workspace>nav .nav-link {
+        font-size: 12px;
+        padding: 7px
+    }
+
+    #workspace>nav .logo {
+        padding-right: 12px
+    }
+}
+
+@media(max-width:600px) {
+    .collection-head {
+        flex-wrap: wrap
+    }
+
+    .collection-head a {
+        padding: 9px 14px
+    }
+
+    .room-cards {
+        grid-template-columns: 1fr
+    }
+
+    .filters {
+        margin: 15px 0
+    }
+
+    .filters button {
+        font-size: 12px;
+        padding: 8px 12px
+    }
+
+    .hero-nav div {
+        gap: 12px
+    }
+
+    .hero-nav .brand {
+        font-size: 19px
+    }
+
+    .custom-link {
+        margin-left: 12px;
+        font-size: 14px
+    }
+
+    #editor .view-switch button {
+        padding: 6px
+    }
+
+    #workspace>nav .logo h2 {
+        font-size: 20px
+    }
+}#workspace>nav{flex-direction:row;flex-wrap:nowrap;align-items:center}#workspace>nav .logo{flex-shrink:0}#workspace>nav .logo-icon{margin:0}#workspace>nav .nav-link{flex:none}#workspace>nav .logo h2{margin:0}.hero-nav div a{padding:6px 8px;border-radius:20px;background:#29282055;text-shadow:0 1px 4px #222}@media(max-width:540px){#workspace>nav{flex-wrap:wrap;gap:4px}#workspace>nav .logo{width:100%}#workspace>nav .nav-link{font-size:11px;padding:6px 4px}}
+#editor{scroll-margin-top:0;overflow-anchor:none} #editor .editor-tools{overscroll-behavior:contain} @media(max-width:760px){#editor .view-switch button{font-size:12px;padding:7px 8px}#editor .view-switch{gap:4px}#editor .studio-heading a{white-space:nowrap}}
