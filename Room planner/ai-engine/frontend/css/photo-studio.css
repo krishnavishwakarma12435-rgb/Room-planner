@@ -1,0 +1,78 @@
+#photoStart { display:flex; align-items:center; gap:12px; background:transparent; color:inherit; font:inherit; font-size:14px; padding:9px 0; border:0; border-bottom:1px solid currentColor; margin-top:18px; cursor:pointer }
+#photoStart svg { width:20px; fill:none; stroke:currentColor; stroke-width:1.5 }
+#uploadPanel { scroll-margin:24px; padding:clamp(16px,3vw,36px); background:#f3efe6; color:#332f26; border:1px solid #d7cebc; border-radius:20px; margin:24px 0 }
+#uploadPanel[hidden],#cameraBox[hidden] {display:none!important}
+#uploadPanel h3 { font:normal clamp(28px,4vw,46px)/1.1 Georgia,serif; margin:0 0 10px }
+#uploadPanel p { font:14px/1.6 system-ui; color:#685e4c; margin:8px 0 18px }
+#uploadPanel button,#dropPhoto {cursor:pointer; font:500 14px system-ui; border-radius:12px; padding:15px 21px; background:#263a30; color:white; border:0}
+.photo-tools { display:flex; gap:12px; flex-wrap:wrap }
+#uploadPanel #dropPhoto {display:grid; position:relative; flex:1 1 230px; text-align:center; background:#fffdf8; color:#384739; border:1px dashed #958b74; gap:6px; padding:22px; overflow:hidden}
+#uploadPanel #dropPhoto:is(:hover,:focus-within,.over){ background:#e1e9dc;outline:2px solid #567052 }
+#dropPhoto input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+#cameraBox video { display:block; width:min(100%,480px); border-radius:15px; margin:14px 0 }
+#photoItems .piece { display:grid; grid-template-columns:minmax(130px,32%) 1fr; align-items:center; gap:22px; border-top:1px solid #cfc5b0; padding:22px 0 }
+.piece figure {margin:0; background:#e6dfd2;border-radius:14px; overflow:hidden}
+.piece canvas {display:block; width:100%; height:auto; max-height:320px; object-fit:contain}
+.piece small,#dropPhoto small {letter-spacing:.13em; font-size:10px; color:#685e4c}
+.piece .measure { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+#uploadPanel .piece label { display:grid; gap:5px; margin-bottom:10px; font:13px system-ui; min-width:0 }
+#uploadPanel .piece :is(input,select) {width:100%; min-width:0; box-sizing:border-box; padding:8px; border-radius:8px; background:#fffdf8; border:1px solid #d4ccb9; color:#302b24; height:42px}
+#uploadPanel .piece button {background:none;color:#823f28; padding:4px 0; text-decoration:underline}
+@media(max-width:700px){ #photoItems .piece {grid-template-columns:1fr} #photoStart{margin-top:8px} }
+@media(prefers-reduced-motion:no-preference) {
+  .piece {animation:unfold .5s ease-out}
+  @supports (animation-timeline:view()) {
+    .room-tile,.mode-grid>button,.project-card {animation:unfold linear both;animation-timeline:view();animation-range:entry 0% entry 72%}
+    .room-tile:nth-child(even) {animation-range:entry 5% entry 95%}
+    .hero-copy {animation:drift linear both;animation-timeline:scroll(root);animation-range:0 78vh}
+    .hero {animation:shred linear both;animation-timeline:view();animation-range:exit 10% exit 95%}
+    body::after {content:'';position:fixed;top:0;left:0;right:0;height:3px;background:#c19558;transform-origin:left;animation:progress linear both;animation-timeline:scroll(root);pointer-events:none;z-index:999}
+  }
+}
+@keyframes progress {from{scale:0 1}to{scale:1 1}}
+@keyframes unfold {from{opacity:.15; translate:0 36px; clip-path:inset(12% 0 0 round 30px)}to{opacity:1;translate:0 0;clip-path:inset(0 round 0)}}
+@keyframes drift {to{translate:0 12vh;opacity:0}}
+@keyframes shred {from{clip-path:polygon(0 0,100% 0,100% 100%,100% 100%,93.75% 100%,93.75% 100%,87.5% 100%,87.5% 100%,81.25% 100%,81.25% 100%,75% 100%,75% 100%,68.75% 100%,68.75% 100%,62.5% 100%,62.5% 100%,56.25% 100%,56.25% 100%,50% 100%,50% 100%,43.75% 100%,43.75% 100%,37.5% 100%,37.5% 100%,31.25% 100%,31.25% 100%,25% 100%,25% 100%,18.75% 100%,18.75% 100%,12.5% 100%,12.5% 100%,6.25% 100%,6.25% 100%,0% 100%)}to{clip-path:polygon(0 0,100% 0,100% 100%,100% 91%,93.75% 91%,93.75% 96%,87.5% 96%,87.5% 85%,81.25% 85%,81.25% 92%,75% 92%,75% 82%,68.75% 82%,68.75% 95%,62.5% 95%,62.5% 89%,56.25% 89%,56.25% 91%,50% 91%,50% 96%,43.75% 96%,43.75% 85%,37.5% 85%,37.5% 92%,31.25% 92%,31.25% 82%,25% 82%,25% 95%,18.75% 95%,18.75% 89%,12.5% 89%,12.5% 91%,6.25% 91%,6.25% 96%,0% 96%)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+#uploadPanel{min-width:0;box-sizing:border-box}
+#uploadPanel :is(#roomTool,#scheme){appearance:auto;color:#23382d;background:#fffdf8;border:1px solid #cec6b6;border-radius:12px;padding:11px 14px;max-width:100%;font:15px system-ui}
+#roomStudy{scroll-margin-top:20px}
+#roomStudy [hidden],#roomStudy[hidden]{display:none!important}
+.study-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:clamp(16px,3vw,42px);align-items:start;margin:22px 0}
+#roomStage{position:relative;cursor:crosshair}
+#roomStage canvas,#afterPhoto{width:100%;height:auto;display:block;border-radius:18px}
+#roomStage button{position:absolute;transform:translate(-50%,-50%);border:2px solid #fffdf4;border-radius:50%;padding:0;width:32px;height:32px;box-shadow:0 2px 9px #0006;background:#213f34;color:white}
+#roomStage button:hover{background:#a44d27}
+#roomPalette{display:flex;margin:18px 0 8px;border-radius:12px;overflow:hidden;border:1px solid #221b131c}
+#roomPalette span{height:48px;flex:1}
+#roomBoard small{letter-spacing:.18em;font:11px system-ui;color:#62684c}
+#uploadPanel #roomBoard h3{font-size:clamp(24px,2.7vw,38px);margin:12px 0 20px}
+#roomTips p{border-top:1px solid #cec6b6;padding-top:12px}
+#roomTips{max-height:300px;overflow:auto;margin:10px 0}
+@media(max-width:860px){.study-grid{grid-template-columns:1fr}}
+
+#photoComparison{padding:20px 0;border-block:1px solid #ccc0ab;margin:22px 0}
+#photoComparison label{display:block;font:14px system-ui;color:#254738}
+#photoComparison input{width:100%;box-sizing:border-box;accent-color:#254738;cursor:pointer;margin:10px 0}
+.comparePair{position:relative;overflow:hidden;isolation:isolate;border-radius:16px;--split:50%}
+.comparePair img{width:100%;display:block}
+.comparePair:not(.different) img[alt="Original room"]{position:absolute;inset:0;height:100%;object-fit:cover;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.comparePair:not(.different)::after{content:'';position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:white}
+.comparePair span{position:absolute;top:12px;left:12px;background:#14231dcc;color:white;padding:7px 13px;border-radius:22px;font:13px system-ui}
+.comparePair span:last-child{left:auto;right:12px}
+.comparePair.different{display:flex;align-items:start;gap:1%;background:#e4ded1}
+.comparePair.different img{width:49.5%!important}
+.comparePair.different #afterPhoto{order:2}
+
+#localControls{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.75fr);gap:22px;align-items:center;background:#e3e7dc;border-radius:18px;padding:clamp(16px,3vw,32px);margin:20px 0}
+#localControls small{font:600 11px system-ui;letter-spacing:.14em;color:#49634e}
+#uploadPanel #localControls h3{margin:10px 0;font-size:clamp(24px,3vw,36px)}
+#uploadPanel #localControls p{margin:6px 0;color:#38463e}
+#localControls label{display:grid;gap:7px;font:14px system-ui;color:#263a30}
+#localControls #renderMode{color:#263a30;background:#fffdf8;border:1px solid #bfbca8;border-radius:10px;font:14px system-ui;padding:12px;min-width:0;width:100%;box-sizing:border-box}
+#localControls #makeover{margin-top:12px;width:100%;transition:background .2s}
+#localControls #makeover:hover{background:#385943}
+#localControls #makeover:disabled{cursor:progress;background:#6a7468}
+#photoComparison a{display:inline-block;padding:12px 18px;border-radius:22px;text-decoration:none;background:#263a30;color:white;font:14px system-ui;margin:12px 0}
+@media(max-width:820px){#localControls{grid-template-columns:1fr}}

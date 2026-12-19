@@ -1,0 +1,12 @@
+<p id="status">Loading</p><iframe src="/" style="width:95%;height:500px"></iframe><script>
+document.querySelector('iframe').onload=async function(){
+const doc=this.contentDocument, get=id=>doc.getElementById(id), report=document.querySelector('p');
+get('photoStart').click();
+await new Promise(r=>requestAnimationFrame(r));
+report.innerText='Room size blank: '+(!get('designW').value);
+const blob=await (await fetch('/room-smoke.jpg')).blob(), transfer=new DataTransfer();
+transfer.items.add(new File([blob],'room.jpg',{type:'image/jpeg'}));
+get('gallery').files=transfer.files;get('gallery').dispatchEvent(new Event('change'));
+const observer=new MutationObserver(()=>{report.innerText=get('renderInfo').textContent+' / '+get('afterPhoto').naturalWidth+' px / visible controls '+(!get('localControls').hidden);});
+observer.observe(get('roomStudy'),{subtree:true,childList:true});
+}</script>
