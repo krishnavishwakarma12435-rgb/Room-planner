@@ -17,6 +17,8 @@ from backend.makeover import makeover
 
 app = Flask(__name__)
 app.register_blueprint(makeover)
+from roomlab.service import register as register_roomlab
+register_roomlab(app)
 
 
 @app.get("/")

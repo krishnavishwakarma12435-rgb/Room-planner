@@ -1,3 +1,5 @@
+// Roomly photo tour 1
+import {scanViews} from './room-scan.js';
 import { comparison } from './compare-room.js';
 import { detectRoom, finish } from './vision.js';
 
@@ -63,7 +65,7 @@ export function roomStudy(panel, add, reset, count) {
     item.x=x;placements.set(pin,item);pin.onclick=()=>item.select.focus();
     item.select.addEventListener('change',refresh);item.color.addEventListener('input',refresh);refresh();
   }
-  function clear(){current=null;serial=0;placements.clear();stage.replaceChildren();reset();area.hidden=true;invalidate();}
+  function clear(){panel.dispatchEvent(new Event('roomly-clear-tour'));current=null;serial=0;placements.clear();stage.replaceChildren();reset();area.hidden=true;invalidate();}
   $('clearStudy').onclick=clear;
   $('scheme').onchange=()=>{invalidate();refresh();};
   $('roomTool').onchange=()=>{if(current||count())clear();updateMode();};
@@ -79,8 +81,8 @@ export function roomStudy(panel, add, reset, count) {
       fields.forEach((el,i)=>{el.value=previous?.[i]??(active?'':defaults[i]);el.required=true;});
       previous=old;wasWhole=active;
     }
-    $('gallery').multiple=!whole();
-    $('roomHelp').textContent=whole()?'Choose one room photo. Review the suggestions on your photo, then enter real sizes for an optional 3D plan. Changing photo mode clears current pieces.':'One photo per piece. Changing photo mode clears current pieces.';
+    $('gallery').multiple=true;
+    $('roomHelp').textContent=whole()?'Choose 1–8 views of this room in walking order. Review the suggestions on your photo, then enter real sizes for an optional 3D plan. Changing photo mode clears current pieces.':'One photo per piece. Changing photo mode clears current pieces.';
   }
   new MutationObserver(updateMode).observe(panel,{attributes:true,attributeFilter:['disabled']});updateMode();
   $('measureRoom').onclick=()=>fields[0].focus();
@@ -128,7 +130,11 @@ export function roomStudy(panel, add, reset, count) {
     };
     refresh();area.scrollIntoView({block:'start'});
     try{
-      const found=await detectRoom(frame);if(frame!==current)return;
+      const candidates=await scanViews(frame,detectRoom,()=>current===frame);
+      if(current!==frame)return;
+      for(const hit of candidates)hit.review=hit.score<40;
+      const found=candidates.filter(hit=>!hit.review);
+      panel.dispatchEvent(new CustomEvent('roomly-first-scan',{detail:{frame,results:candidates}}));if(frame!==current)return;
       for(const result of found){
         const [l,t,w,h]=result.box;
         mark((l+w/2)/frame.width,(t+h/2)/frame.height,result.box,result);

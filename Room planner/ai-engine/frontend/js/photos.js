@@ -1,3 +1,6 @@
+// Roomly photo tour 1
+import {setupTour} from './real-tour.js';
+import {detectRoom as tourDetector} from './vision.js';
 import { roomStudy } from './room-study.js';
 import { identify, finish } from './vision.js';
 
@@ -31,6 +34,11 @@ export function setupPhotos(kinds, changed) {
     items.add(item); list.append(row); update();
     row.querySelector('button').onclick=()=>{items.delete(item);row.remove();removed?.();update();};
     if(number){
+      if(typeof number==='string' && number.startsWith('V')){
+        row.querySelector('small').textContent='TOUR '+number;
+        note.textContent=result?'Review this suggested match.':'Selected manually. Check the size.';
+        return item;
+      }
       row.querySelector('small').textContent='PHOTO PIN '+number;
       if(result)select.value=result.kind;
       note.textContent=result ? result.kind+' · '+result.score+'% confidence. Verify the model.' : 'Marked by you. Choose the closest model.';
@@ -52,24 +60,32 @@ export function setupPhotos(kinds, changed) {
       }
     });
   }
+  const tour=setupTour({panel,study,add,items,kinds,stop,detect:tourDetector,update});
+  panel.addEventListener('roomly-clear-tour',()=>{session++;tour.clear()});
+  panel.addEventListener('roomly-first-scan',e=>tour.firstResults(e.detail.frame,e.detail.results));
   function sample(source,w,h) {
+    if(study.whole() && tour.count()>=8){notice.textContent='Up to 8 angles. Remove the room to start again.';return}
     if (items.size>=20) throw Error('Up to 20 pieces per room.');
     if (!w || !h) throw Error('Wait for the camera preview.');
     const canvas=document.createElement('canvas'), scale=Math.min(1,(study.whole()?1440:720)/Math.max(w,h));
     canvas.width=Math.max(1,Math.round(w*scale)); canvas.height=Math.max(1,Math.round(h*scale));
     canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
-    if(study.whole())study.scan(canvas);else add(canvas);
+    if(study.whole())tour.frame(canvas);else add(canvas);
   }
   async function files(batch) {
     notice.textContent='';
-    if(study.whole() && batch.length>1){notice.textContent='Choose just one room photo.';return;}
+    if(study.whole() && batch.length+tour.count()>8){
+      notice.textContent='Up to eight views per room. Extra photos skipped.';
+      batch=Array.from(batch).slice(0,Math.max(0,8-tour.count()));
+    }
+    const loadingRoom=study.whole(),batchSession=session;
     for (const file of batch) {
       if (items.size>=20) {notice.textContent='Up to 20 pieces per room.';break;}
       if (!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10485760) {
         notice.textContent='Choose JPG, PNG or WebP up to 10 MB each.';continue;
       }
       const url=URL.createObjectURL(file), image=new Image();
-      try {image.src=url;await image.decode();sample(image,image.naturalWidth,image.naturalHeight);}
+      try {image.src=url;await image.decode();if(batchSession!==session||loadingRoom!==study.whole()||panel.disabled)return;sample(image,image.naturalWidth,image.naturalHeight);}
       catch {notice.textContent='Could not open this photo. Try another image.';}
       finally {URL.revokeObjectURL(url);}
     }
