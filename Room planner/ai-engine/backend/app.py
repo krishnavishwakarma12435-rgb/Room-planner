@@ -13,7 +13,12 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from ai_engine.main import recommend_layout  # noqa: E402
 
+from backend.makeover import makeover
+
 app = Flask(__name__)
+app.register_blueprint(makeover)
+from roomlab.service import register as register_roomlab
+register_roomlab(app)
 
 
 @app.get("/")

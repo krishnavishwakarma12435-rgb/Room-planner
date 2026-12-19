@@ -232,6 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!visible || document.hidden) return;
         updateStudio();
         if(outline) outline.update();
+        if(!scene.userData.roomlyCeilingBound){scene.userData.roomlyCeilingBound=true;window.dispatchEvent(new CustomEvent('roomly:scene-ready',{detail:{THREE,scene,camera}}));}
         renderer.render(scene, camera);
     }
 

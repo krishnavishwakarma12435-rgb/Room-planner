@@ -175,7 +175,9 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
             results.textContent = 'AI score ' + data.score + '/100 · ' + side + ' entry (centre, 0.9 m) · ' + (routes.join(' · ') || 'No route distances returned');
             if (!root.classList.contains('expanded')) root.scrollIntoView({ block: 'start', behavior: 'instant' });
             lastResult = stamp(); status.textContent = 'Python engine · ' + pieces.length + ' items'; shred(view);
-        } catch (err) { results.textContent = err.message + ' Layout unchanged.'; }
+        } catch (err) { results.textContent = err.message === 'Failed to fetch'
+            ? 'Cannot reach Roomly at ' + location.origin + '. Keep this tab open, restart the local server and retry AI arrange. Layout unchanged.'
+            : err.message + ' Layout unchanged.'; }
         finally { ai.disabled = false; }
     }
     const baseRecommend = window.roomlyRecommend;
