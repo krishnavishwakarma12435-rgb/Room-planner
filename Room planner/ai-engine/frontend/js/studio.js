@@ -65,7 +65,35 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
     part(enclosure, 8, 3.6, .09, 0, 1.8, 4, plaster, 0);
     for (let x of [-2, 0, 2]) for (let z of [-2, 2]) part(enclosure, .26, .025, .26, x, 3.54, z, glow, .01);
     scene.background = new T.Color(0xe9e2d8);
+    // Cut away walls between the orbit camera and the room.
+    const rear = new T.Group(), left = new T.Group();
+    for (const node of [...shell.children]) {
+        if (node === slats || node.position.z <= -3.85) rear.add(node);
+        else if (node.position.x <= -3.7) left.add(node);
+    }
+    shell.add(rear, left);
+    function showRearWall(visible) {
+        rear.visible = visible;
+        // Wall art, shelves and upper cabinets use the shell's local coordinates.
+        for (const group of [decor, accent]) {
+            for (const item of group.children) {
+                if (item.position.z <= -3.4) item.visible = visible;
+            }
+        }
+    }
+    let interior = false;
     function frame() {
+        if (walking) {
+            root.classList.remove('walking');
+            root.classList.toggle('expanded', previousFull);
+        }
+        walking = interior = enclosure.visible = false;
+        showRearWall(true);
+        left.visible = true;
+        keys.clear();
+        drag = null;
+        walk.textContent = 'Walk inside';
+        caption.textContent = original;
         const [w, d, h] = size(); setView(false);
         const span = Math.hypot(w, d), distance = Math.max(span * .52, h * 1.01) / Math.tan(Math.PI / 8) / Math.min(1, camera.aspect);
         controls.target.set(0, h * .37, 0);
@@ -199,7 +227,14 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
         const [w, d] = size(); return Math.abs(x) < w / 2 - .32 && Math.abs(z) < d / 2 - .32 &&
             obstacles.every(b => x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z);
     }
-    function enter() {
+    $('interiorView').onclick = () => interior ? frame() : enter(false);
+    screen.addEventListener('wheel', event => {
+        if (!interior || !event.deltaY) return;
+        event.preventDefault();
+        camera.fov = T.MathUtils.clamp(camera.fov + Math.sign(event.deltaY) * 4, 35, 95);
+        camera.updateProjectionMatrix();
+    }, { passive: false });
+    function enter(fullWalk = true) {
         if (ai.disabled) return;
         obstacles = furniture.map(g => bounds(g).expandByScalar(.23));
         const [w, d] = size(); let start;
@@ -208,19 +243,23 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
         }
         if (!start) { status.textContent = 'No free walking space'; return; }
         grid.dataset.panel = ''; previousFull = root.classList.contains('expanded'); select(null); setView(true);
-        walking = true; controls.enabled = false; enclosure.visible = true;
-        root.classList.add('expanded', 'walking'); walk.textContent = 'Exit walk';
+        interior = enclosure.visible = true;
+        showRearWall(true);
+        left.visible = true;
+        walking = fullWalk;
+        if (walking) {
+            root.classList.add('expanded', 'walking');
+            walk.textContent = 'Exit walk';
+        }
         position.set(start.x, 1.62, start.z); yaw = 0; pitch = -.12;
-        caption.textContent = 'WASD · Drag to look · Space / Shift for height · Esc to exit'; walk.blur(); shred(view);
+        caption.textContent = walking ? 'WASD · Drag to look · Space / Shift for height · Esc to exit'
+            : 'Drag to look around · + / − to zoom · Esc to return to 3D editor';
+        walk.blur(); shred(view);
     }
-    function leave() {
-        walking = false; controls.enabled = true; enclosure.visible = false; keys.clear(); drag = null;
-        root.classList.remove('walking'); root.classList.toggle('expanded', previousFull);
-        walk.textContent = 'Walk inside'; caption.textContent = original; frame();
-    }
+    function leave() { frame(); }
     window.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
-            if (walking) leave(); else if (root.classList.contains('expanded')) expand.click(); else grid.dataset.panel = ''; return;
+            if (interior) leave(); else if (root.classList.contains('expanded')) expand.click(); else grid.dataset.panel = ''; return;
         }
         if (!walking || e.ctrlKey || e.metaKey || e.altKey) return;
         if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
@@ -230,10 +269,10 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
     window.addEventListener('keyup', e => keys.delete(e.code));
     window.addEventListener('blur', () => { keys.clear(); drag = null; });
     screen.addEventListener('pointerdown', e => {
-        if (!walking) return; e.stopImmediatePropagation(); screen.setPointerCapture(e.pointerId); drag = e;
+        if (!interior) return; e.stopImmediatePropagation(); screen.setPointerCapture(e.pointerId); drag = e;
     }, true);
     screen.addEventListener('pointermove', e => {
-        if (!walking || drag?.pointerId !== e.pointerId) return;
+        if (!interior || drag?.pointerId !== e.pointerId) return;
         yaw -= (e.clientX - drag.clientX) * .005; pitch -= (e.clientY - drag.clientY) * .005; drag = e;
     }, true);
     screen.addEventListener('lostpointercapture', () => drag = null);
@@ -344,7 +383,16 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
     return function update() {
         const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
         if (lastResult && now - lastCheck > 200) { lastCheck = now; if (stamp() !== lastResult) { lastResult = ''; if (!ai.disabled) { results.textContent = ''; if (status.textContent.startsWith('Python')) status.textContent = 'Layout edited'; } } }
-        if (!walking) { controls.update(); enclosure.visible = $('interiorView').textContent.includes('Return'); return; }
+        if (!interior) {
+            controls.update();
+            showRearWall(position.z > -shell.scale.z * 3.8);
+            left.visible = position.x > -shell.scale.x * 3.6;
+            return;
+        }
+        // Guard against shrinking the room during a gesture.
+        const [width, depth] = size();
+        position.x = T.MathUtils.clamp(position.x, .32 - width / 2, width / 2 - .32);
+        position.z = T.MathUtils.clamp(position.z, .32 - depth / 2, depth / 2 - .32);
         yaw += dt * 1.6 * (down('ArrowLeft') - down('ArrowRight'));
         pitch = T.MathUtils.clamp(pitch + dt * (down('ArrowUp') - down('ArrowDown')), -1.42, 1.42);
         const forward = down('KeyW') - down('KeyS'), right = down('KeyD') - down('KeyA');

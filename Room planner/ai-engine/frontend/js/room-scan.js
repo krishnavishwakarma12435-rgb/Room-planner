@@ -1,4 +1,10 @@
 // Scan overlapping views on-device. All boxes are in original canvas pixels.
+const studioClasses=new Set(['chair','couch','bed','dining table','potted plant','tv','laptop','vase','refrigerator','oven','microwave','clock','sink','book','teddy bear','bottle']);
+export function studioProposals(objects){
+ // COCO scores are fractions. scanViews uses percentages for cut-edge checks.
+ return objects.filter(o=>studioClasses.has(o.class)&&Number.isFinite(o.score)&&o.score>=.35)
+  .map(o=>({kind:o.class,score:o.score*100,box:o.bbox}));
+}
 function overlap(a,b){
  const [x,y,w,h]=a.box,[u,v,p,q]=b.box;
  const area=Math.max(0,Math.min(x+w,u+p)-Math.max(x,u))*Math.max(0,Math.min(y+h,v+q)-Math.max(y,v));
