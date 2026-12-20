@@ -3,7 +3,13 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const moduleFor = name=>import('data:text/javascript;base64,'+readFileSync(new URL('../frontend/js/'+name+'.js',import.meta.url)).toString('base64'));
-const {mergeViews,windowsFor,scanViews}=await moduleFor('room-scan');
+const {mergeViews,windowsFor,scanViews,studioProposals}=await moduleFor('room-scan');
+test('studio filters weak labels and converts COCO coordinates and scores',()=>{
+ const bbox=[1,2,30,40];
+ const proposals=studioProposals([{class:'couch',score:.89,bbox},{class:'oven',score:.33,bbox},
+  {class:'sink',score:.31,bbox},{class:'person',score:.98,bbox}]);
+ assert.deepEqual(proposals,[{kind:'couch',score:89,box:bbox}]);
+});
 const {bound,pan,imagePoint,fillHole}=await moduleFor('photo-move');
 const hit=(x,score=80,kind='Chair')=>({kind,score,box:[x,10,40,40]});
 test('six overlapping scans stay inside source',()=>{

@@ -118,7 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('deleteItem').onclick=()=>{if(active){scene.remove(active);furniture.splice(furniture.indexOf(active),1);select(null);}};
     document.getElementById('wallColor').oninput=e=>wall.color.set(e.target.value);
     document.getElementById('floorColor').oninput=e=>floor.material.color.set(e.target.value);
-    controls.saveState();document.getElementById('resetView').onclick=()=>controls.reset();
+    controls.enablePan = false;
     function clear(){furniture.forEach(item=>scene.remove(item));furniture.length=0;select(null);}
     document.getElementById('resetRoom').onclick=clear;
     function suite(){clear();addPiece('Bed',0,-1.65,false);addPiece('Table',-2,-2.5,false);addPiece('Table',2,-2.5,false);addPiece('Chair',2.65,1.5,false);}
@@ -130,7 +130,22 @@ document.addEventListener("DOMContentLoaded", () => {
     function fit(g){const b=new THREE.Box3().setFromObject(g);const hx=shell.scale.x*4,hz=shell.scale.z*4;g.position.x+=Math.max(-hx-b.min.x,0)-Math.max(b.max.x-hx,0);g.position.z+=Math.max(-hz-b.min.z,0)-Math.max(b.max.z-hz,0);}
     function resize(){shell.scale.set(num('roomW',3,12,8)/8,num('roomH',2.4,5,3.6)/3.6,num('roomD',3,12,8)/8);furniture.forEach(fit);}
     $('applySize').onclick=resize;
-    let inside=false;const viewBtn=$('interiorView');function setView(v){inside=v;controls.autoRotate=false;touring=false;$('tourView').textContent='Cinematic orbit';const W=shell.scale.x*8,D=shell.scale.z*8;camera.fov=v?72:45;camera.updateProjectionMatrix();camera.position.set(v?0:W*.9,v?1.6:Math.max(W,D)*.65,v?D*.43:D*1.05);controls.target.set(0,v?1.35:1,v?-D*.35:0);controls.update();viewBtn.textContent=v?'Return to 3D editor':'Interior view';}viewBtn.onclick=()=>setView(!inside);$('resetView').onclick=()=>setView(false);decorate('Bedroom');
+    let inside = false;
+    function setView(interior) {
+        inside = interior;
+        controls.enabled = !inside;
+        controls.autoRotate = touring = false;
+        $('tourView').textContent = 'Cinematic orbit';
+        $('tourView').disabled = inside;
+        camera.fov = inside ? 72 : 45;
+        camera.updateProjectionMatrix();
+        $('interiorView').textContent = inside ? 'Return to 3D editor' : 'Interior view';
+        // Clear residual orbit momentum before placing the camera.
+        controls.enableDamping = false;
+        controls.update();
+        controls.enableDamping = true;
+    }
+    decorate('Bedroom');
 
     $('applyItem').onclick=()=>{if(active){active.scale.set(num('scaleX',25,200,100)/100,num('scaleY',25,200,100)/100,num('scaleZ',25,200,100)/100);fit(active);}};
     function recolor(g,c){g.userData.color=c;for(const m of g.children){m.material=m.material.clone();m.material.color.set(c);}}
@@ -169,6 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     renderer.domElement.addEventListener("pointerdown", event => {
+        if (inside) return;
         updatePointer(event);
         raycaster.setFromCamera(pointer, camera);
 
@@ -207,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function stopDragging() {
         if(selectedObject)fit(selectedObject);
         selectedObject = null;
-        controls.enabled = true;
+        controls.enabled = !inside;
     }
 
     window.addEventListener("pointerup", stopDragging);

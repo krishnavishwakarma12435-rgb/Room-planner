@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import os
 import sys
 
 from flask import Flask, jsonify, request, send_from_directory
@@ -17,6 +18,9 @@ from backend.makeover import makeover
 
 app = Flask(__name__)
 app.register_blueprint(makeover)
+from backend.accounts import attach as register_accounts
+
+register_accounts(app, Path(os.environ.get("ROOMLY_ACCOUNT_DB", Path.home() / ".roomly" / "accounts.sqlite3")))
 from roomlab.service import register as register_roomlab
 register_roomlab(app)
 
