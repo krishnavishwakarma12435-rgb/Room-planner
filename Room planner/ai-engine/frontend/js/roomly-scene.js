@@ -5,6 +5,8 @@ import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
 
 import { RoundedBoxGeometry } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js";
 
+import {saveProject} from './design-store.js';
+import {problem} from './room-rules.js';
 document.addEventListener("DOMContentLoaded", () => {
 
     const canvas = document.getElementById("roomCanvas");
@@ -161,8 +163,48 @@ document.addEventListener("DOMContentLoaded", () => {
     $('floorMaterial').onchange=finish;
     $('theme').onchange=()=>{const colors={'Modern Luxury':['#d9cfc0','#d3b18b'],'Minimalist':['#f4f0e8','#e3d4bd'],'Dark Luxury':['#51463e','#71513b'],'Traditional':['#d5b895','#9e7047']}[$('theme').value];$('wallColor').value=colors[0];$('floorColor').value=colors[1];wall.color.set(colors[0]);floor.material.color.set(colors[1]);};
     let projectId=crypto.randomUUID();document.getElementById('editor').dataset.draftId=projectId;
-    $('saveDesign').onclick=()=>{try{localStorage.setItem('roomlyDesign:'+projectId,JSON.stringify({controls:Object.fromEntries(['roomW','roomD','roomH','wallColor','floorColor','floorMaterial','theme','layoutType'].map(id=>[id,$(id).value])),items:furniture.map(g=>({kind:g.name,variant:g.userData.variant,color:g.userData.color,p:g.position.toArray(),s:g.scale.toArray(),r:g.rotation.y}))}));$('studioStatus').textContent='Design saved locally';}catch(e){$('studioStatus').textContent='Could not save design';}};
-    window.addEventListener('roomly:open',e=>{projectId=e.detail.id;clear();let data;try{data=JSON.parse(localStorage.getItem('roomlyDesign:'+projectId));}catch{}if(data){for(const [id,v] of Object.entries(data.controls))$(id).value=v;resize();decorate($('layoutType').value);wall.color.set($('wallColor').value);floor.material.color.set($('floorColor').value);finish();for(const i of data.items){const g=addPiece(i.kind,i.p[0],i.p[2],false,i.variant);g.scale.fromArray(i.s);g.rotation.y=i.r;if(i.color)recolor(g,i.color);}}else{$('layoutType').value=e.detail.type;layout(e.detail.type);} $('studioStatus').textContent='Editing '+e.detail.name;});
+    const controlIds=['roomW','roomD','roomH','wallColor','floorColor','floorMaterial','theme','layoutType'];
+    let version,projectName='Bedroom';
+    function startProject(row){
+        projectId=row.id;projectName=row.name;version=row.version;
+    }
+    window.addEventListener('roomly:new',e=>startProject(e.detail));
+    $('saveDesign').onclick=()=>{
+        const status=$('studioStatus'),type=$('layoutType').value;
+        if(status.textContent.startsWith('Not fitted'))return;
+        if(!furniture.length){status.textContent='Add furniture before saving.';return}
+        try{
+            const warning=problem(type,furniture.map(g=>g.name));
+            if(warning)throw Error(warning);
+            const row={id:projectId,name:projectName,type,version,
+                controls:Object.fromEntries(controlIds.map(id=>[id,$(id).value])),
+                camera:camera.position.toArray(),target:controls.target?.toArray(),
+                entry:$('editor').dataset.entry,
+                items:furniture.map(g=>({kind:g.name,variant:g.userData.variant,color:g.userData.color,p:g.position.toArray(),s:g.scale.toArray(),r:g.rotation.y}))};
+            version=saveProject(row);
+            status.textContent='Design saved locally';
+            window.dispatchEvent(new Event('roomly:saved'));
+        }catch(err){status.textContent='Save failed. '+err.message}
+    };
+    window.addEventListener('roomly:open',e=>{
+        const data=e.detail;
+        startProject(data);clear();
+        if(data.controls){
+            for(const id of controlIds)if(data.controls[id]!=null)$(id).value=data.controls[id];
+            resize();decorate($('layoutType').value);
+            wall.color.set($('wallColor').value);floor.material.color.set($('floorColor').value);finish();
+            for(const i of data.items){
+                const g=addPiece(i.kind,i.p[0],i.p[2],false,i.variant);
+                g.position.fromArray(i.p);g.scale.fromArray(i.s);g.rotation.y=i.r;
+                if(i.color)recolor(g,i.color);
+            }
+            requestAnimationFrame(()=>{
+                if(projectId!==data.id||!data.camera||!data.target)return;
+                camera.position.fromArray(data.camera);controls.target.fromArray(data.target);controls.update();
+            });
+        }else{$('layoutType').value=data.type;layout(data.type)}
+        $('studioStatus').textContent='Editing '+data.name;
+    });
     window.roomlyRecommend=(data)=>{projectId=data.id;$('layoutType').value=data.type;decorate(data.type);$('roomW').value=data.w;$('roomD').value=data.d;$('roomH').value=data.h;$('theme').value=data.style;$('variant').value=data.style==='Minimalist'?'Minimal':data.style==='Traditional'?'Classic':'Modern';resize();$('wallColor').value=data.wall;$('floorColor').value=data.floor;wall.color.set(data.wall);floor.material.color.set(data.floor);$('floorMaterial').value=['Kitchen','Bathroom'].includes(data.type)?'Tile':'Wood';finish();arrange(data.items||catalogs[data.type].map(kind=>({kind})),data.mode);};
     // Drag furniture with mouse
     const raycaster = new THREE.Raycaster();

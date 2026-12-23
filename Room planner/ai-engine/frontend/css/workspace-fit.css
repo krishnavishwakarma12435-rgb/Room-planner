@@ -1,0 +1,90 @@
+/* Keep the photo and its controls in the same viewport. */
+body #rsPhoto,body #rsVastu{box-sizing:border-box;padding:82px 3vw 12px!important;min-height:0!important}
+#rsPhoto>.rsRow,#rsVastu>.rsLayout{margin-block:0 8px!important}
+#rsPhoto>.rsRow small,#rsVastu>small{display:none}
+body #rsPhoto h2,body #rsVastu h2,body .collection h2{font-size:clamp(28px,3vw,46px)!important;line-height:1.1;margin:0!important}
+#rsPhoto #rsViews{flex-wrap:nowrap;overflow:auto;margin:0 0 6px}
+#rsViews button{flex-shrink:0}
+#rsPhoto #rsMsg{margin:0 0 6px;padding:5px 12px;max-height:52px;overflow:auto}
+body #rsPhoto .rsLayout{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(274px,26vw,390px)!important;gap:16px;align-items:stretch;height:var(--room-height,calc(100dvh - 172px));margin:0!important}
+#rsPhoto .rsLayout>*{box-sizing:border-box;min-width:0;min-height:0!important;height:100%!important;max-height:none!important;overflow:auto;overscroll-behavior:contain;position:static;scrollbar-width:thin;scrollbar-color:#b59c78 transparent}
+#rsPhoto .rsLayout aside{padding:16px;scrollbar-gutter:stable}
+#rsPhoto #rsTools{min-width:0;opacity:1}
+#rsPhoto #rsTools h3{font-size:22px;margin:14px 0 8px}
+#rsPhoto #rsTools h3:first-child{margin-top:0}
+#rsTools p{font-size:13px;line-height:1.45;margin:8px 0}
+#rsPhoto #rsEmpty{box-sizing:border-box;height:100%;min-height:0;padding:12px;gap:8px}
+#rsEmpty h3{font-size:clamp(22px,3.3vw,52px)!important;margin:0}
+#rsEmpty p{margin:4px}
+#rsPhoto #rsWork:not([hidden]){height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+#rsWork>.rsRow{width:100%;flex:none;gap:6px;margin:0;justify-content:center}
+#rsWork>.rsRow button{padding:7px 10px}
+#rsWork #rsCanvas{display:block;min-height:0;flex:none;max-width:100%;max-height:none;margin:auto;width:var(--photo-w,auto)!important;height:var(--photo-h,auto)!important}
+body .collection:has(#rsBoard){width:100%!important;max-width:none!important;box-sizing:border-box}
+body .collection .room-cards,body #rsBoard #rsPins{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(14px,2vw,30px);width:100%!important;max-width:none!important;columns:auto!important}
+body .collection .room-cards>.room-tile{margin:0!important;min-width:0;width:100%!important;max-width:none!important;box-sizing:border-box;padding-bottom:14px;align-self:start}
+.collection .room-tile[hidden],#rsPins [hidden]{display:none!important}
+.collection .room-tile .visual{width:100%!important;height:auto!important;aspect-ratio:1.54}
+.collection .visual canvas{width:100%!important;height:100%!important}
+body .collection :is(.collection-head,.filters){display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
+.collection .collection-head{justify-content:space-between;scroll-margin-top:90px}
+body .collection #rsBoard{padding:86px 0 0!important}
+html body.rw-shell #workspace .main-content .collection:has(>#rsBoard)>.room-cards{display:grid!important}
+html body.rw-shell #workspace .main-content .collection:has(>#rsBoard)>:is(.filters,.collection-head){display:flex!important}
+html body #rsPhoto #rsWork #rsCanvas{max-height:none!important;min-height:0!important;margin:auto!important}
+html body #rsPhoto #rsWork>.rsRow{margin:0!important}
+html body #rsPhoto #rsWork>.rsRow label{display:flex;align-items:center;gap:4px}
+#rwMatch #rwResult{scroll-margin-top:84px}
+#rwMatch #rwResult canvas{width:auto!important;height:auto!important;object-fit:contain}
+@media(max-width:760px){
+ html body #rsPhoto #rsWork>.rsRow{flex-wrap:wrap!important;justify-content:center;gap:3px}
+ html body #rsPhoto #rsWork>.rsRow label{order:5;height:24px}
+ html body #rsPhoto #rsWork>.rsRow button{padding:4px 6px;font-size:11px}
+}
+#rsBoard>.rsRow{margin-top:16px}
+#rsBoard #rsPins article{width:100%;box-sizing:border-box;margin:0!important;min-width:0}
+#rsPins .rsPicture{cursor:grab;aspect-ratio:1.55!important;height:auto!important}
+#rsPins article>button{margin:4px 6px 0 0}
+#rsVastu .rsLayout{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}
+#rsVastu #rsMap{background:repeating-linear-gradient(90deg,#c8a383 0 2px,#e3c7a5 2px 42px);border:6px solid #755238;padding:6px;border-radius:12px;gap:4px;margin:14px 0}
+#rsVastu #rsMap button{background:#fffaf0c2;color:#503722;border:1px solid #fff7;border-radius:6px;min-height:65px;height:auto;padding:10px 4px}
+#rsVastu #rsMap .rsGood{background:#ffe3a3;border-color:#996526;font-weight:700}
+#rsVastu #rsMap button:hover{background:#fff4cd}
+#rsVastu #rsMap button:has(small),#rsVastu #rsMap button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #536649}
+#rsVastu #rsVTitle{margin:0}
+#rsVastu aside{position:static}
+.rwScene{height:clamp(102px,18vh,180px);background-size:300% 300%;border-radius:14px;margin-bottom:14px}
+#rwSun{border-top:1px solid #795b392e;padding-top:10px;margin-top:10px}
+#rwSun input{width:150px;max-width:100%}
+#rwSun output{display:block;font-size:14px;margin:6px 0}
+#rwMatch{background:#fffcf5;border:1px solid #96744844;border-radius:18px;padding:16px;margin:16px 0;scroll-margin-top:90px}
+#rwMatch .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#rwMatch .drop{display:flex;align-items:center;gap:14px;justify-content:center;border:1px dashed #a58a67;border-radius:12px;background:#f6efe3;min-height:84px;white-space:normal;padding:8px}
+#rwMatch .drop.over{background:#edddbd}
+#rwMatch img{width:95px;height:74px;object-fit:cover;border-radius:8px}
+#rwMatch [hidden]{display:none!important}
+#rwMatch canvas{max-width:100%;max-height:52dvh;display:block;margin:12px auto;border-radius:10px;touch-action:none;cursor:move}
+#rwMatch .rsRow{margin-top:10px}
+#rwMatch input[type=range]{width:110px}
+#rwMatch p{font-size:14px;margin:8px 0}
+@media(max-width:980px){
+ body .collection .room-cards,body #rsBoard #rsPins{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #rsVastu .rsLayout{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ body #rsPhoto .rsLayout{grid-template-columns:1fr!important;grid-template-rows:48% minmax(0,1fr);gap:8px}
+ #rsPhoto .rsLayout>*{padding:7px!important}
+ #rsPhoto>.rsRow>div,#rsEmpty p:last-child{display:none}
+ #rsPhoto .rsRow{gap:4px}
+ #rsPhoto .rsRow :is(button,a,label){font-size:12px;padding:5px 7px}
+ #rsWork>.rsRow{overflow:auto;flex-wrap:nowrap;justify-content:start}
+ #rsWork>.rsRow>*{flex-shrink:0}
+ #rsWork #rsSplit{width:66px}
+ #rsEmpty h3{font-size:19px!important}
+ #rsEmpty p{font-size:12px}
+}
+@media(max-width:540px){
+ body .collection .room-cards,body #rsBoard #rsPins,#rwMatch .pair{grid-template-columns:1fr!important}
+ #rsVastu .rsStage{padding:8px}
+ #rsVastu #rsMap button{font-size:12px;overflow-wrap:anywhere}
+}

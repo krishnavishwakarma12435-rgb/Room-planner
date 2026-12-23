@@ -15,6 +15,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from ai_engine.main import recommend_layout  # noqa: E402
 
 from backend.makeover import makeover
+from backend.studio_rules import validate_studio
 
 app = Flask(__name__)
 app.register_blueprint(makeover)
@@ -43,6 +44,7 @@ def optimize():
         payload = request.get_json(silent=True)
         # Match the planner's dimension limit before building CSP domains.
         if isinstance(payload, dict) and isinstance(payload.get("room"), dict):
+            validate_studio(payload["room"], payload.get("furniture"))
             for axis in ("length", "width"):
                 value = payload["room"].get(axis)
                 if isinstance(value, (float, int)) and value > 30:

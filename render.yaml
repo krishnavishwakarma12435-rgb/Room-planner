@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: roomly-planner
+    runtime: python
+    plan: free
+    branch: feature/roomly-studio
+    rootDir: "Room planner/ai-engine"
+    buildCommand: python -m pip install -r requirements-render.txt && python -m render_check
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 3 --timeout 90 render_wsgi:app
+    healthCheckPath: /health
+    envVars:
+      - key: ROOMLY_ACCOUNT_DB
+        value: /tmp/roomly/accounts.sqlite3
+      - key: PYTHONUNBUFFERED
+        value: "1"

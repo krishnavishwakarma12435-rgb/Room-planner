@@ -39,7 +39,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Load saved projects
-    let projects = JSON.parse(localStorage.getItem("roomlyProjects")) || [];
+    let projects = [];
+    fetch('/account/me',{cache:'no-store'}).then(r=>r.json()).then(async account=>{
+        if(!account.email)return;
+        const store=await import('./design-store.js');
+        store.setOwner(account.email);
+        store.listProjects().forEach(displayProject);
+    }).catch(()=>{ /* No account, no saved names. */ });
 
     projects.forEach(project => {
         displayProject(project);
@@ -73,14 +79,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         projects.push(newProject);
 
-        localStorage.setItem("roomlyProjects", JSON.stringify(projects));
+        // The legacy editor has no persistent scene. Keep draft names in this tab.
 
         displayProject(newProject);
 
         projectModal.style.display = "none";
         document.getElementById("projectName").value = "";
 
-        alert("Project saved successfully!");
+        alert("Temporary project created. Use Roomly Studio to save your design.");
     });
 
 });

@@ -1,5 +1,5 @@
 
-// Room Planner - Main JavaScript
+import './design-store.js';
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -40,14 +40,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Load saved projects
-    let projects = JSON.parse(localStorage.getItem("roomlyProjects")) || [];
+    // The studio owns the account-specific project list.
+    const projects = [];
 
     projects.forEach(project => {
         project.id ||= crypto.randomUUID();
         displayProject(project);
     });
 
-    localStorage.setItem("roomlyProjects",JSON.stringify(projects));
     // Open modal
     createBtn.addEventListener("click", () => {
         projectModal.style.display = "flex";
@@ -77,14 +77,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         projects.push(newProject);
 
-        localStorage.setItem("roomlyProjects", JSON.stringify(projects));
+        window.dispatchEvent(new CustomEvent('roomly:open',{detail:newProject}));
 
-        displayProject(newProject);
 
         projectModal.style.display = "none";
         document.getElementById("projectName").value = "";
 
-        alert("Project saved successfully!");
+        document.getElementById('editor').scrollIntoView();
     });
 
 });

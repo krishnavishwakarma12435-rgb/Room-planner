@@ -89,6 +89,12 @@ function mount(){
  const canvas=$('rsCanvas'),msg=t=>$('rsMsg').textContent=t;
  const looks={'Original':'none','Warm':'sepia(.23) brightness(1.07)','Cool':'saturate(.82) hue-rotate(348deg) brightness(1.09)','Soft daylight':'brightness(1.14) contrast(.93)','Evening':'brightness(.81) sepia(.28)'};
  const views=[];let v,points=null,drag=null,model,pending='Original';
+ // Keep uploaded photos out of persistent browser storage.
+ window.addEventListener('beforeunload',event=>{
+  if(views.some(view=>view.undo.length&&view.exported!==view.s)){
+   event.preventDefault();event.returnValue='';
+  }
+ });
  const layer=()=>v?.s.layers[v.sel];
  const act=(id,fn)=>$(id).onclick=fn;
  function record(){
@@ -193,12 +199,14 @@ function mount(){
  act('rsUndo',()=>history('undo','redo'));act('rsRedo',()=>history('redo','undo'));
  act('rsDrop',()=>{if(confirm('Close this view and discard its edits?')){views.splice(views.indexOf(v),1);select(views[0])}});
  act('rsSave',()=>{
+  const source=v,state=v.s;
   const c=C(canvas.width,canvas.height),name='Roomly-view-'+(views.indexOf(v)+1)+'.png';
   render(c,false);
   c.toBlob(blob=>{
    if(!blob)return msg('Could not create PNG. Please retry.');
    const a=document.createElement('a'),url=URL.createObjectURL(blob);
    a.download=name;a.href=url;document.body.append(a);a.click();a.remove();
+   source.exported=state;
    setTimeout(()=>URL.revokeObjectURL(url),60000);
   },'image/png');
  });
@@ -315,7 +323,7 @@ function watchStudio(){
   wait.observe(document.body,{subtree:true,childList:true});
  }
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchStudio,{once:true});else watchStudio();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchStudio,{once:true});else watchStudio();
  // Photo surface editing
  // Coarse-to-fine exemplar fill. Only unmasked pixels can supply source texture.
  function repair(src,mask,bounds){
@@ -693,6 +701,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  object.onchange=north.onchange=plan;act('rsClear',()=>{for(const k in zones)delete zones[k];plan()});
  window.addEventListener('rw:room',e=>{const type=String(e.detail?.type).toLowerCase();object.value=type.includes('bed')?'Bed':type.includes('kitchen')?'Stove':/office|study/.test(type)?'Desk':'Sofa';plan()});
  plan();
+ function mountIdeas(){
  const collection=document.querySelector('#workspace .collection');
  if(!collection)return;
  const board=section('rsBoard',`<small>03 &nbsp; / &nbsp; INSPIRATION</small><h2>Ideas for your space.</h2>
@@ -736,6 +745,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  $('rsSearch').oninput=pins;act('rsFav',()=>{only=!only;$('rsFav').setAttribute('aria-pressed',only);pins()});
  pins();const preview=new Image();preview.onload=()=>{sprite=true;pins()};preview.src='assets/gallery.png';
+ }
+ if(document.querySelector('#workspace .collection'))mountIdeas();
+ else window.addEventListener('roomly:collection',mountIdeas,{once:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();

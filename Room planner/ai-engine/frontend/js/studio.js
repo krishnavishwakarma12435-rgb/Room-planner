@@ -184,7 +184,7 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
         });
         results.textContent = 'Finding a layout and checking access…';
         try {
-            const response = await fetch('/api/optimize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000), body: JSON.stringify({ room: { length: w, width: d, door: { wall: side, position: (span - .9) / 2, width: .9 } }, furniture: pieces }) });
+            const response = await fetch('/api/optimize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000), body: JSON.stringify({ room: { type: $('layoutType').value, length: w, width: d, door: { wall: side, position: (span - .9) / 2, width: .9 } }, furniture: pieces }) });
             const data = await response.json();
             if (before !== stamp() || walking) throw Error('Room changed. Run AI arrange again.');
             if (!response.ok || !data.success) throw Error(data.message || 'No suitable arrangement found.');
@@ -198,7 +198,10 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
                 const c = bounds(g).getCenter(new T.Vector3());
                 g.position.x += o.x + o.width / 2 - w / 2 - c.x; g.position.z += o.y + o.depth / 2 - d / 2 - c.z;
             });
-            if (save) $('saveDesign').click();
+            if (save) {
+                $('saveDesign').click();
+                if (status.textContent.startsWith('Save failed')) return;
+            }
             const routes = pieces.map(p => [p.name, data.walking_distances_m?.[p.id]]).filter(([, v]) => Number.isFinite(v)).map(([n, v]) => n + ' ' + v + ' m');
             results.textContent = 'AI score ' + data.score + '/100 · ' + side + ' entry (centre, 0.9 m) · ' + (routes.join(' · ') || 'No route distances returned');
             if (!root.classList.contains('expanded')) root.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -208,12 +211,52 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
             : err.message + ' Layout unchanged.'; }
         finally { ai.disabled = false; }
     }
+    function localArrange(){
+        if(!furniture.length){results.textContent='Add furniture first.';return}
+        const [w,d,h]=size();
+        const boxes=furniture.map(g=>bounds(g));
+        const pieces=boxes.map(b=>({w:b.max.x-b.min.x,d:b.max.z-b.min.z}));
+        const positions=boxes.some(b=>b.max.y>h+.001)?null:pack(pieces,w,d,entry.value);
+        if(!positions){
+            results.textContent='No clear placement found. Reduce furniture or enlarge the room. Layout unchanged.';
+            return;
+        }
+        select(null);
+        positions.forEach((p,i)=>{
+            const piece=furniture[i];
+            if(p.rotated)piece.rotation.y+=Math.PI/2;
+            const box=p.rotated?bounds(piece):boxes[i];
+            piece.position.x+=p.x-w/2-box.min.x;
+            piece.position.z+=p.z-d/2-box.min.z;
+        });
+        lastResult=stamp();
+        results.textContent='Local arrangement · '+entry.value+' entry kept clear. Check walking space before moving furniture.';
+        status.textContent='Layout edited';
+        frame();
+    }
+    function enableLocal(){
+        ai.textContent='Arrange locally';
+        ai.title='Uses furniture dimensions and keeps the entry clear';
+    }
+    window.addEventListener('roomly:local',enableLocal);
+    if(document.body.dataset.roomlyMode==='local')enableLocal();
+    ai.addEventListener('click',event=>{
+        if(document.body.dataset.roomlyMode==='flask')return;
+        event.preventDefault();event.stopImmediatePropagation();
+        grid.dataset.panel='';
+        localArrange();
+    },true);
     const baseRecommend = window.roomlyRecommend;
     window.roomlyRecommend = data => {
+        if (!guards.permit()) return false;
+        window.dispatchEvent(new CustomEvent('roomly:new', {detail:data}));
         draft = null; baseRecommend(data); styleRoom(data.type); gallery.label();
         if (!data.items && data.mode === 'Balanced') compose(data.type);
         changed();
-        if (data.mode === 'AI' && !status.textContent.startsWith('Not fitted')) queueMicrotask(() => optimize(true));
+        guards.refresh();
+        if (status.textContent.startsWith('Not fitted')) return;
+        if (data.mode === 'AI' && document.body.dataset.roomlyMode==='flask') queueMicrotask(() => optimize(true));
+        else $('saveDesign').click();
     };
     let walking = false, yaw = 0, pitch = 0, drag = null, obstacles = [], last = 0, previousFull = false;
     const keys = new Set(), position = camera.position;
@@ -334,19 +377,8 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
     const gallery = collection(type => {
         if (walking) leave();
         const project = { type, name: presets[type][6] + ' · ' + type, id: crypto.randomUUID() };
-        window.dispatchEvent(new CustomEvent('roomly:open', { detail: project })); draft = project;
+        window.dispatchEvent(new CustomEvent('roomly:open', { detail: {...project,fromGallery:true} })); draft = project;
         loadPreset(type); gallery.label(); changed(); grid.dataset.panel = '';
-    });
-    $('saveDesign').addEventListener('click', () => {
-        if (!draft || !status.textContent.includes('saved')) return;
-        try {
-            const project = draft;
-            const list = JSON.parse(localStorage.getItem('roomlyProjects') || '[]'); list.push(project);
-            localStorage.setItem('roomlyProjects', JSON.stringify(list)); draft = null;
-            const card = document.createElement('article'); card.className = 'project-card';
-            const title = document.createElement('h3'); title.textContent = project.name; card.append(title);
-            button('Open design', () => window.dispatchEvent(new CustomEvent('roomly:open', { detail: project })), card); $('projectGrid').prepend(card);
-        } catch { status.textContent = 'Could not update the project list'; }
     });
     // Prepare independent snapshots before edits, then paint one thumbnail per frame.
     const queue = [];
@@ -363,7 +395,13 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
     camera.aspect = screen.clientWidth / Math.max(1, screen.clientHeight); camera.updateProjectionMatrix();
     loadPreset('Bedroom'); gallery.label(); status.textContent = 'Studio ready';
     draft = { id: root.dataset.draftId, type: 'Bedroom', name: 'Soft linen · Bedroom' };
-    try { if ((JSON.parse(localStorage.getItem('roomlyProjects')) || []).some(p => p.id === root.dataset.draftId)) draft = null; } catch { draft = null; }
+    const guards=installGuards({root,scene,furniture,select,bounds,size,entry,status,stamp,
+        restoreRoom(){
+            shell.scale.set(+$('roomW').value/8,+$('roomH').value/3.6,+$('roomD').value/8);
+            gallery.label();
+            frame();
+        }
+    });
     if (queue.length) {
         const mini = new T.WebGLRenderer({ antialias: true }); mini.setSize(480, 312, false);
         mini.toneMapping = renderer.toneMapping; mini.toneMappingExposure = renderer.toneMappingExposure;
@@ -404,3 +442,6 @@ export function setupStudio({ scene, camera, renderer, controls, shell, furnitur
         camera.rotation.set(pitch, yaw, 0, 'YXZ');
     };
 }
+import {installGuards} from './studio-guards.js';
+import {pack} from './local-layout.js';
+

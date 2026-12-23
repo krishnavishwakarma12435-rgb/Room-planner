@@ -61,9 +61,10 @@ export function collection(open) {
     const label = () => editorTitle.textContent = $('layoutType').value + ' · ' + $('roomW').value + ' × ' + $('roomD').value + ' m';
     for (const id of ['layoutType', 'applySize', 'applyLayout', 'loadSuite']) $(id).addEventListener(id === 'layoutType' ? 'change' : 'click', label);
     window.addEventListener('roomly:open', label);
-    if (!location.hash || location.hash === '#editor') {
-        history.scrollRestoration = 'manual'; history.replaceState(null, '', location.pathname + location.search);
+    if (!location.hash) {
+        history.scrollRestoration = 'manual';
         window.scrollTo({ top: 0, behavior: 'instant' });
     }
+    window.dispatchEvent(new Event('roomly:collection'));
     return { previews, label };
 }

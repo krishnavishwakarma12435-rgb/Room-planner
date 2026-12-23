@@ -13,4 +13,30 @@ setupPhotos(kinds, items => {
 $('designForm').addEventListener('input', () => $('recommendations').replaceChildren());
 const palettes={'Modern Luxury':['#d9cfc0','#a98461'],'Minimalist':['#f4f0e8','#d6c5ac'],'Dark Luxury':['#51463e','#71513b'],'Traditional':['#d5b895','#9e7047']};
 $('designStyle').onchange=()=>{if(!existing){const p=palettes[$('designStyle').value];$('designWall').value=p[0];$('designFloor').value=p[1];}};
-$('designForm').onsubmit=e=>{e.preventDefault();const out=$('recommendations');out.replaceChildren();if(existing&&!photos.length){out.textContent='Upload at least one furniture photo.';return;}if(existing && $('roomTool').value==='room' && photos.length===1 && !confirm('Only one piece is marked. Create a one-piece plan? Cancel to mark more furniture on the photo.'))return;const data={id:crypto.randomUUID(),name:$('designName').value,type:$('designType').value,w:+$('designW').value,d:+$('designD').value,h:+$('designH').value,style:$('designStyle').value,wall:$('designWall').value,floor:$('designFloor').value,items:existing?photos.map(p=>({kind:p.select.value,w:+p.inputs[0].value,d:+p.inputs[1].value,h:+p.inputs[2].value,color:p.color.value})):null};const heading=document.createElement('h3');heading.textContent='Recommended arrangements';out.append(heading);const note=document.createElement('p');note.textContent='AI uses the Python engine. Other options use local rules. Check door access and real clearances before moving furniture. '+(existing?'Photos are references; models are approximate.':'Suggested furniture is included automatically.');out.append(note);for(const [mode,desc] of [['AI','Optimize with Python and show walking distances.'],['Space saving','Place pieces toward the perimeter to free the centre.'],['Balanced','Prioritize the back wall and balanced positions.'],['Comfort','Prioritize accessible central positions.']]){const btn=document.createElement('button');btn.className='mode-action';btn.textContent=mode+' — '+desc;btn.onclick=()=>{if(!window.roomlyRecommend){note.textContent='3D studio unavailable. Check internet and WebGL.';return;}window.roomlyRecommend({...data,mode});try{const projects=JSON.parse(localStorage.getItem('roomlyProjects')||'[]');if(!projects.some(p=>p.id===data.id)){projects.push({id:data.id,name:data.name,type:data.type});localStorage.setItem('roomlyProjects',JSON.stringify(projects));const card=document.createElement('article');card.className='project-card';const h=document.createElement('h3');h.textContent=data.name;const b=document.createElement('button');b.textContent='Open design';b.onclick=()=>{window.dispatchEvent(new CustomEvent('roomly:open',{detail:data}));$('editor').scrollIntoView();};card.append(h,b);$('projectGrid').prepend(card);}$('saveDesign').click();}catch(err){note.textContent='Could not save locally.';}$('editor').scrollIntoView({behavior:'smooth'});};out.append(btn);}};
+import {problem,limit} from './room-rules.js';
+$('designForm').onsubmit=e=>{
+ e.preventDefault();
+ const out=$('recommendations'),type=$('designType').value;
+ out.replaceChildren();
+ if(existing&&!photos.length){out.textContent='Upload at least one furniture photo.';return}
+ const items=existing?photos.map(p=>({kind:p.select.value,w:+p.inputs[0].value,d:+p.inputs[1].value,h:+p.inputs[2].value,color:p.color.value})):null;
+ const warning=problem(type,(items||[]).map(i=>i.kind));
+ if(warning){out.textContent=warning;return}
+ if(existing&&$('roomTool').value==='room'&&photos.length===1&&!confirm('Only one piece is marked. Create a one-piece plan?'))return;
+ const data={name:$('designName').value.trim()||type,type,w:+$('designW').value,d:+$('designD').value,h:+$('designH').value,style:$('designStyle').value,wall:$('designWall').value,floor:$('designFloor').value,items};
+ const heading=document.createElement('h3'),note=document.createElement('p');
+ heading.textContent='Recommended arrangements';
+ const python=document.body.dataset.roomlyMode==='flask';
+ note.textContent='Up to '+limit(type)+' pieces, subject to space. '+(python?'AI uses Python.':'Local mode uses browser layouts. Start Flask for Python AI.')+' Check clearances before moving furniture.';
+ out.append(heading,note);
+ for(const [mode,desc] of [['AI','Optimize with Python and show walking distances.'],['Space saving','Free the centre.'],['Balanced','Balance the layout.'],['Comfort','Prioritize central positions.']]){
+  if(mode==='AI'&&!python)continue;
+  const btn=document.createElement('button');btn.type='button';btn.className='mode-action';btn.textContent=mode+' — '+desc;
+  btn.onclick=()=>{
+   if(!window.roomlyRecommend){note.textContent='3D studio unavailable. Check internet and WebGL.';return}
+   if(window.roomlyRecommend({...data,id:crypto.randomUUID(),mode})===false)return;
+   $('editor').scrollIntoView({behavior:'smooth'});
+  };
+  out.append(btn);
+ }
+};

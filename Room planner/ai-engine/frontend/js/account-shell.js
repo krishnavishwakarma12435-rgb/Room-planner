@@ -125,6 +125,7 @@ function apply(r){
 }
 function show(){
  const logged=!!user.email;
+ window.dispatchEvent(new CustomEvent('roomly:owner',{detail:user.email}));
  $('rwClose').hidden=!logged;
  entry.textContent=logged?'My account':'Log in';
  $('rwCredentials').hidden=logged;$('rwSetup').hidden=!logged;
@@ -193,6 +194,7 @@ $('rwCredentials').onsubmit=e=>{
  });
 };
 function start(room){
+ window.dispatchEvent(new CustomEvent('roomly:owner',{detail:user.email}));
  modal.close();apply(room);
  window.dispatchEvent(new CustomEvent('rw:room',{detail:room}));
  document.querySelector('#rwBar [data-view=home]')?.click();
@@ -207,14 +209,55 @@ $('rwSkip').onclick=()=>{
  start(user.room||{type:type.value,w,d,h});
 };
 $('rwOut').onclick=()=>run(async()=>{await api('logout',{});location.replace('/')});
-api('me').then(data=>{
+function browserMode(){
+ const localStyle=document.createElement('style');
+ localStyle.textContent='body[data-roomly-mode="local"] a[href*="/roomlab/"]{display:none!important}';
+ document.head.append(localStyle);
+ document.body.dataset.roomlyMode='local';
+ entry.textContent='Local mode';
+ entry.title='Designs stay in this browser. Accounts require Flask.';
+ entry.onclick=()=>{
+  window.dispatchEvent(new CustomEvent('rw:go',{detail:'projects'}));
+ };
+ window.dispatchEvent(new Event('roomly:local'));
+}
+// Live Server serves HTML and JavaScript only. Check the actual service,
+// independent of port, before calling any account endpoints.
+async function startSession(){
+ if(location.pathname.endsWith('/frontend/index.html')){browserMode();return}
+ try{
+  const response=await fetch(new URL('health',document.baseURI),{cache:'no-store',signal:AbortSignal.timeout(3000)});
+  if(!response.ok||!response.headers.get('content-type')?.includes('application/json')||(await response.json()).status!=='ok'){
+   browserMode();return;
+  }
+  if(response.headers.get('X-Roomly-Demo')==='1'){
+   const note=document.createElement('p');
+   note.textContent='Demo server · Use a test account. Accounts may reset after inactivity or a restart. Designs stay in this browser.';
+   note.style.cssText='font-size:14px;line-height:1.4;margin:8px 0';
+   document.getElementById('rwTitle')?.after(note);
+  }
+ }catch{browserMode();return}
+ document.body.dataset.roomlyMode='flask';
+ window.dispatchEvent(new Event('roomly:flask'));
+ return api('me').then(data=>{
  window.roomlyGoogleId=data.googleClientId;initGoogle();
- if(data.email){user=data;entry.textContent='My account';apply(data.room)}
+ if(data.email){
+  user=data;entry.textContent='My account';
+  const ready=()=>{
+   if(user.email!==data.email)return;
+   apply(data.room);
+   window.dispatchEvent(new CustomEvent('roomly:owner',{detail:user.email}));
+  };
+  if(document.readyState==='complete')ready();
+  else window.addEventListener('load',ready,{once:true});
+ }
  else show();
 }).catch(()=>{
  entry.textContent='Log in';
- entry.onclick=()=>{signup=false;show();$('rwError').textContent='Start the Flask server to use accounts. The design tools remain available here.'};
+ entry.onclick=()=>{signup=false;show();$('rwError').textContent='Account service unavailable. Restart Flask and refresh.'};
 });
+}
+startSession();
 })();
 
 
@@ -225,7 +268,7 @@ api('me').then(data=>{
  const oldNav=home?.querySelector('.hero-nav'), brand=oldNav?.querySelector('.brand'), account=byId('rwLogin');
  if(!brand||!account||!projects||!design||!workspace||byId('rwBar'))return;
  const pages={home:'Dashboard',photo:'Room Editor',workspace:'Inspiration',vastu:'Vastu'};
- const additional=['designModes','vision','editor'];
+ const additional=['designModes','vision','editor','projects']; // Saved designs are a separate view.
  const hasPage=k=>Object.hasOwn(pages,k)||additional.includes(k);
  const bar=document.createElement('nav');
  bar.id='rwBar';bar.setAttribute('aria-label','Roomly sections');
@@ -250,7 +293,22 @@ api('me').then(data=>{
  const mobileLinks=Array.from(tabs.children).map(link=>{
   const copy=link.cloneNode(true);copy.className='rwMobile';return copy;
  });
- extra.prepend(...mobileLinks);
+ const saved=document.createElement('a');saved.href='#projects';saved.textContent='My projects';
+ extra.prepend(...mobileLinks,saved);
+ function localNavigation(){
+  for(const a of document.querySelectorAll('a[href*="/roomlab/"]')){
+   a.hidden=true;a.style.display='none';
+  }
+  if(!byId('rwLocalNote')){
+   const note=document.createElement('p');
+   note.id='rwLocalNote';
+   note.textContent='Local mode · Designs stay in this browser on this address. Open Roomly with Flask for login, Python AI and layout comparisons.';
+   note.style.cssText='max-width:42rem;margin:1rem 0;line-height:1.5';
+   projects.prepend(note);
+  }
+ }
+ window.addEventListener('roomly:local',localNavigation);
+ if(document.body.dataset.roomlyMode==='local')localNavigation();
  bar.append(brand,tabs,mobile,more);
  bar.append(account);document.body.prepend(bar);
  const foot=home.querySelector('.hero-foot>span');
