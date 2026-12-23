@@ -134,3 +134,13 @@ body .rs{color:#412619;font:400 15px/1.55 system-ui,sans-serif;letter-spacing:0;
 .rsSwatch{height:6px;border-radius:10px;margin-top:10px}
 @media(max-width:820px){.rs .rsLayout{grid-template-columns:1fr}#rsPins{columns:2 150px;column-gap:10px}#rsPins article h3{font-size:20px}.rs :is(button,input,select){font-size:13px;padding:9px 11px}}
 @media(prefers-reduced-motion:no-preference){.rs,.rs article{animation:rsShow .32s ease-out both}@keyframes rsShow{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+/* The ideas board lives inside the library, alongside the preset grid. */
+body.rw-shell[data-rw-page="workspace"] #workspace .collection #rsBoard.rs {
+  display: block !important;
+  width: 100%;
+  min-width: 0;
+  grid-column: 1 / -1;
+  margin: 0 0 2rem;
+}
+

@@ -20,6 +20,23 @@ For a quick check, use a 6 × 4 m room with the default bedroom furniture and ad
 
 ## Roomly Studio
 
+The 3D Studio accepts up to 10 pieces per room, or 6 for a bathroom or balcony.
+The available floor space may reduce that number. Bath is a bathroom fixture.
+Stoves and fridges belong in kitchens. Review detected pieces before generating a layout.
+
+Use **Manage → Save design**, then **Menu → My projects** to reopen designs.
+Stay on the same browser, host and port. Studio designs are stored separately by
+account on this browser. This is local storage, not encrypted cloud storage.
+Old shared designs remain in the original browser storage and are not automatically
+assigned to an account. Export edited photos as PNG before leaving.
+
+Run both JavaScript suites from the same directory as the Flask command.
+
+```powershell
+node tests/room-tour.test.mjs
+node tests/studio-rules.test.mjs
+```
+
 The homepage is `Room planner/ai-engine/frontend/index.html`. Opening it with VS Code Live Server displays the interface and photo studio. For accounts, saved room settings and the Python layout API, run the Flask command above and open its URL. The account database is stored at `~/.roomly/accounts.sqlite3`. Set `ROOMLY_ACCOUNT_DB` to use a different location.
 
 Google sign-in is optional. Set `ROOMLY_GOOGLE_CLIENT_ID` and install `google-auth` and `requests` in the Python environment to enable it. Configure the Flask origin in the Google OAuth client settings.
