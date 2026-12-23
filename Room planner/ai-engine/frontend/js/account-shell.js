@@ -230,6 +230,12 @@ async function startSession(){
   if(!response.ok||!response.headers.get('content-type')?.includes('application/json')||(await response.json()).status!=='ok'){
    browserMode();return;
   }
+  if(response.headers.get('X-Roomly-Demo')==='1'){
+   const note=document.createElement('p');
+   note.textContent='Demo server · Use a test account. Accounts may reset after inactivity or a restart. Designs stay in this browser.';
+   note.style.cssText='font-size:14px;line-height:1.4;margin:8px 0';
+   document.getElementById('rwTitle')?.after(note);
+  }
  }catch{browserMode();return}
  document.body.dataset.roomlyMode='flask';
  window.dispatchEvent(new Event('roomly:flask'));
